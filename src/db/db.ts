@@ -1,0 +1,38 @@
+import { Dexie, type Table } from 'dexie'
+import type {
+  Attachment,
+  AttachmentData,
+  Inspection,
+  Issue,
+  IssueUpdate,
+  Setting,
+  Vehicle,
+} from './types'
+
+export class AppDatabase extends Dexie {
+  vehicles!: Table<Vehicle, string>
+  inspections!: Table<Inspection, string>
+  issues!: Table<Issue, string>
+  issueUpdates!: Table<IssueUpdate, string>
+  attachments!: Table<Attachment, string>
+  attachmentData!: Table<AttachmentData, string>
+  settings!: Table<Setting, Setting['key']>
+
+  constructor(name = 'automotivepulse') {
+    super(name)
+
+    // Never edit a released version. Add this.version(n + 1) with an upgrade()
+    // and test it against data written by the previous version.
+    this.version(1).stores({
+      vehicles: 'id, name',
+      inspections: 'id, vehicleId, [vehicleId+date]',
+      issues: 'id, vehicleId, [vehicleId+status], [vehicleId+reportedOn]',
+      issueUpdates: 'id, issueId, [vehicleId+createdAt]',
+      attachments: 'id, vehicleId, [ownerType+ownerId]',
+      attachmentData: 'id',
+      settings: 'key',
+    })
+  }
+}
+
+export const db = new AppDatabase()

@@ -1,0 +1,34 @@
+import { createHashRouter } from 'react-router'
+import { EmptyState } from '../components/EmptyState'
+import { Page } from '../components/Page'
+import { ChecksPage } from '../features/checks/ChecksPage'
+import { DashboardPage } from '../features/dashboard/DashboardPage'
+import { HistoryPage } from '../features/history/HistoryPage'
+import { IssuesPage } from '../features/issues/IssuesPage'
+import { SettingsPage } from '../features/settings/SettingsPage'
+import { VehiclesPage } from '../features/vehicles/VehiclesPage'
+import { AppShell } from './AppShell'
+
+function NotFoundPage() {
+  return (
+    <Page title="Page not found">
+      <EmptyState title="Nothing here" text="Use the menu to get back to your vehicles." />
+    </Page>
+  )
+}
+
+// Hash URLs work on any static host without rewrite rules.
+export const router = createHashRouter([
+  {
+    element: <AppShell />,
+    children: [
+      { path: '/', element: <DashboardPage /> },
+      { path: '/checks', element: <ChecksPage /> },
+      { path: '/issues', element: <IssuesPage /> },
+      { path: '/history', element: <HistoryPage /> },
+      { path: '/vehicles', element: <VehiclesPage /> },
+      { path: '/settings', element: <SettingsPage /> },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+])

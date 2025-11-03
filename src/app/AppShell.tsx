@@ -1,0 +1,62 @@
+import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { Icon, type IconName } from '../components/Icon'
+import { UpdatePrompt } from './UpdatePrompt'
+
+const destinations: { to: string; label: string; icon: IconName }[] = [
+  { to: '/', label: 'Dashboard', icon: 'dashboard' },
+  { to: '/checks', label: 'Checks', icon: 'checks' },
+  { to: '/issues', label: 'Issues', icon: 'issues' },
+  { to: '/history', label: 'History', icon: 'history' },
+]
+
+const headerLink =
+  'flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2 hover:bg-canvas aria-[current=page]:text-accent'
+
+export function AppShell() {
+  return (
+    <div className="min-h-dvh pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0 md:pl-56">
+      <header className="sticky top-0 z-10 border-b border-line bg-surface pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto flex h-14 max-w-4xl items-center gap-1 px-4">
+          <Link to="/" className="mr-auto font-semibold tracking-tight">
+            AutomotivePulse
+          </Link>
+          <NavLink to="/vehicles" className={headerLink}>
+            <Icon name="vehicles" />
+            <span className="sr-only sm:not-sr-only">Vehicles</span>
+          </NavLink>
+          <NavLink to="/settings" className={headerLink}>
+            <Icon name="settings" />
+            <span className="sr-only">Settings</span>
+          </NavLink>
+        </div>
+      </header>
+
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-56 md:border-t-0 md:border-r md:px-3 md:pt-18"
+      >
+        <ul className="flex md:flex-col md:gap-1">
+          {destinations.map(({ to, label, icon }) => (
+            <li key={to} className="flex-1">
+              <NavLink
+                to={to}
+                end={to === '/'}
+                className="flex min-h-16 flex-col items-center justify-center gap-1 text-xs text-muted hover:text-ink aria-[current=page]:font-semibold aria-[current=page]:text-accent md:min-h-11 md:flex-row md:justify-start md:gap-3 md:rounded-lg md:px-3 md:text-base md:aria-[current=page]:bg-canvas"
+              >
+                <Icon name={icon} />
+                {label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <main className="mx-auto max-w-4xl px-4 py-6">
+        <Outlet />
+      </main>
+
+      <UpdatePrompt />
+      <ScrollRestoration />
+    </div>
+  )
+}
