@@ -4,6 +4,7 @@ const url = 'http://localhost:4319'
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  timeout: 15_000,
   use: { baseURL: url },
   // Uses the installed Google Chrome, so no browser download is needed.
   projects: [

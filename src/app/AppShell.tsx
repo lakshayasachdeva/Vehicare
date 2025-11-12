@@ -14,7 +14,7 @@ const headerLink =
 
 export function AppShell() {
   return (
-    <div className="min-h-dvh pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0 md:pl-56">
+    <div className="flex min-h-dvh flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0 md:pl-56">
       <header className="sticky top-0 z-10 border-b border-line bg-surface pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex h-14 max-w-4xl items-center gap-1 px-4">
           <Link to="/" className="mr-auto font-semibold tracking-tight">
@@ -51,7 +51,7 @@ export function AppShell() {
         </ul>
       </nav>
 
-      <main className="mx-auto max-w-4xl px-4 py-6">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6">
         <Outlet />
       </main>
 

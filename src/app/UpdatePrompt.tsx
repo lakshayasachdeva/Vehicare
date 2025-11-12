@@ -2,7 +2,11 @@ import { useRegisterSW } from 'virtual:pwa-register/react'
 
 const button = 'min-h-11 rounded-lg px-3 font-medium'
 
-/** Lets the user choose when to reload, so an update never interrupts a form. */
+/**
+ * Lets the user choose when to reload, so an update never interrupts a form.
+ * Sticky rather than fixed: it takes up space after the page content, so
+ * scrolling to the end always uncovers whatever it was in front of.
+ */
 export function UpdatePrompt() {
   const {
     needRefresh: [needRefresh, setNeedRefresh],
@@ -18,7 +22,7 @@ export function UpdatePrompt() {
   return (
     <div
       role="status"
-      className="fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 md:right-6 md:bottom-6 md:left-auto"
+      className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 mx-4 md:bottom-6 md:mr-6 md:ml-auto"
     >
       {(needRefresh || offlineReady) && (
         <div className="flex items-center gap-2 rounded-xl border border-line bg-surface py-2 pr-2 pl-4 shadow-lg">
