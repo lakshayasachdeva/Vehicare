@@ -1,4 +1,16 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
+
+async function addVehicle(page: Page, name: string) {
+  await page.goto('/#/vehicles/new')
+  await page.getByLabel('Vehicle name').fill(name)
+  await page.getByLabel('Make').fill('Honda')
+  await page.getByLabel('Model').fill('City')
+  await page.getByLabel('Year').fill('2019')
+  await page.getByLabel('Fuel type').selectOption('Petrol')
+  await page.getByLabel('Current odometer').fill('42000')
+  await page.getByRole('button', { name: 'Save vehicle' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'My vehicles' })).toBeVisible()
+}
 
 test('adds a vehicle offline and keeps it after a refresh', async ({ page, context }) => {
   await page.goto('/#/vehicles')
@@ -42,4 +54,52 @@ test('refuses missing or impossible details', async ({ page }) => {
   }
   await page.getByRole('link', { name: 'Cancel' }).click()
   await expect(page.getByText('No vehicles yet')).toBeVisible()
+})
+
+test('edits a vehicle from its profile', async ({ page }) => {
+  await addVehicle(page, 'Daily')
+  await page.getByRole('link', { name: /Daily/ }).click()
+  await page.getByRole('link', { name: 'Edit vehicle' }).click()
+
+  // The form starts from the saved details.
+  await expect(page.getByLabel('Make')).toHaveValue('Honda')
+  await expect(page.getByLabel('Fuel type')).toHaveValue('petrol')
+  await page.getByLabel('Vehicle name').fill('Family car')
+  await page.getByLabel('Year').fill('')
+  await page.getByLabel('Current odometer').fill('43500')
+  await page.getByRole('button', { name: 'Save vehicle' }).click()
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Family car' })).toBeVisible()
+  await page.reload()
+  const main = page.getByRole('main')
+  await expect(main.getByRole('heading', { level: 1, name: 'Family car' })).toBeVisible()
+  await expect(main).toContainText(/43.?500 km/)
+  await expect(main).toContainText('YearNot added')
+})
+
+test('deletes a vehicle only after confirmation', async ({ page }) => {
+  await addVehicle(page, 'Keep me')
+  await addVehicle(page, 'Sold car')
+  await page.getByRole('link', { name: /Sold car/ }).click()
+  const profile = page.url()
+  const dialog = page.getByRole('dialog', { name: 'Delete Sold car?' })
+  const open = () => page.getByRole('main').getByRole('button', { name: 'Delete vehicle' }).click()
+
+  await open()
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect(dialog).toBeHidden()
+  await open()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(page.getByRole('heading', { level: 1, name: 'Sold car' })).toBeVisible()
+
+  await open()
+  await dialog.getByRole('button', { name: 'Delete vehicle' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'My vehicles' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(1)
+  await expect(page.getByRole('main')).toContainText('Keep me')
+
+  await page.goto(profile)
+  await expect(page.getByRole('heading', { name: 'Vehicle not found' })).toBeVisible()
 })

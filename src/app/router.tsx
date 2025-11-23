@@ -6,7 +6,9 @@ import { DashboardPage } from '../features/dashboard/DashboardPage'
 import { HistoryPage } from '../features/history/HistoryPage'
 import { IssuesPage } from '../features/issues/IssuesPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
+import { EditVehiclePage } from '../features/vehicles/EditVehiclePage'
 import { NewVehiclePage } from '../features/vehicles/NewVehiclePage'
+import { VehiclePage } from '../features/vehicles/VehiclePage'
 import { VehiclesPage } from '../features/vehicles/VehiclesPage'
 import { AppShell } from './AppShell'
 
@@ -29,6 +31,8 @@ export const router = createHashRouter([
       { path: '/history', element: <HistoryPage /> },
       { path: '/vehicles', element: <VehiclesPage /> },
       { path: '/vehicles/new', element: <NewVehiclePage /> },
+      { path: '/vehicles/:vehicleId', element: <VehiclePage /> },
+      { path: '/vehicles/:vehicleId/edit', element: <EditVehiclePage /> },
       { path: '/settings', element: <SettingsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

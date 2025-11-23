@@ -9,6 +9,8 @@
   --muted: #52616e;
   --accent: #0b6a94;
   --on-accent: #ffffff;
+  --danger: #b3261e;
+  --on-danger: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -20,6 +22,8 @@
     --muted: #9fb0bd;
     --accent: #5cc8f2;
     --on-accent: #0e161d;
+    --danger: #ff9c94;
+    --on-danger: #0e161d;
   }
 }
 
@@ -32,6 +36,8 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
 }
 
 @layer base {

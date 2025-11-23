@@ -14,7 +14,7 @@ export function NewVehiclePage() {
 
   return (
     <Page title="Add vehicle">
-      <VehicleForm onSave={save} />
+      <VehicleForm cancelTo="/vehicles" onSave={save} />
     </Page>
   )
 }

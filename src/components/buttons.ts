@@ -4,3 +4,4 @@ const base =
 
 export const primaryButton = `${base} bg-accent text-on-accent hover:opacity-90`
 export const secondaryButton = `${base} border border-line bg-surface hover:bg-canvas`
+export const dangerButton = `${base} bg-danger text-on-danger hover:opacity-90`

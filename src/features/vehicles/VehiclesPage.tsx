@@ -4,7 +4,7 @@ import { primaryButton } from '../../components/buttons'
 import { EmptyState } from '../../components/EmptyState'
 import { Page } from '../../components/Page'
 import type { Vehicle } from '../../db/types'
-import { FUEL_LABELS, listVehicles } from './vehicles'
+import { formatOdometer, FUEL_LABELS, listVehicles } from './vehicles'
 
 export function VehiclesPage() {
   // Undefined until the first read finishes; showing nothing avoids a flash of the empty state.
@@ -25,7 +25,7 @@ export function VehiclesPage() {
       )}
       {vehicles && vehicles.length > 0 && (
         <>
-          <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
+          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
             {vehicles.map((vehicle) => (
               <VehicleRow key={vehicle.id} vehicle={vehicle} />
             ))}
@@ -40,21 +40,24 @@ export function VehiclesPage() {
 }
 
 function VehicleRow({ vehicle }: { vehicle: Vehicle }) {
-  const { name, make, model, year, registration, fuelType, odometer, odometerUnit } = vehicle
+  const { name, make, model, year, registration, fuelType } = vehicle
   return (
-    <li className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-5 py-4">
-      <div className="min-w-0">
-        <h2 className="font-medium break-words">{name}</h2>
-        <p className="text-sm break-words text-muted">
-          {[year, make, model].filter(Boolean).join(' ')}
-        </p>
-        <p className="text-sm break-words text-muted">
-          {[registration, FUEL_LABELS[fuelType]].filter(Boolean).join(' · ')}
-        </p>
-      </div>
-      <p className="tabular-nums">
-        {odometer.toLocaleString()} {odometerUnit}
-      </p>
+    <li>
+      <Link
+        to={`/vehicles/${vehicle.id}`}
+        className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-5 py-4 hover:bg-canvas"
+      >
+        <div className="min-w-0">
+          <h2 className="font-medium break-words">{name}</h2>
+          <p className="text-sm break-words text-muted">
+            {[year, make, model].filter(Boolean).join(' ')}
+          </p>
+          <p className="text-sm break-words text-muted">
+            {[registration, FUEL_LABELS[fuelType]].filter(Boolean).join(' · ')}
+          </p>
+        </div>
+        <p className="tabular-nums">{formatOdometer(vehicle)}</p>
+      </Link>
     </li>
   )
 }

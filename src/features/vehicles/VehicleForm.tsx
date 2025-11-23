@@ -2,7 +2,7 @@ import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router'
 import { primaryButton, secondaryButton } from '../../components/buttons'
 import { Field, inputClass } from '../../components/Field'
-import type { FuelType, OdometerUnit } from '../../db/types'
+import type { FuelType, OdometerUnit, Vehicle } from '../../db/types'
 import { FUEL_LABELS, type VehicleInput } from './vehicles'
 
 /** Rejects values made only of spaces, which `required` alone would accept. */
@@ -23,7 +23,16 @@ function readForm(form: HTMLFormElement): VehicleInput {
   }
 }
 
-export function VehicleForm({ onSave }: { onSave: (input: VehicleInput) => Promise<void> }) {
+export function VehicleForm({
+  vehicle,
+  cancelTo,
+  onSave,
+}: {
+  /** The vehicle being edited. Leave out to add a new one. */
+  vehicle?: Vehicle
+  cancelTo: string
+  onSave: (input: VehicleInput) => Promise<void>
+}) {
   const [saving, setSaving] = useState(false)
   const [failed, setFailed] = useState(false)
 
@@ -55,15 +64,28 @@ export function VehicleForm({ onSave }: { onSave: (input: VehicleInput) => Promi
             className={inputClass}
             maxLength={60}
             placeholder="What you call it"
+            defaultValue={vehicle?.name}
             {...notBlank}
           />
         </Field>
       </div>
       <Field label="Make">
-        <input name="make" className={inputClass} maxLength={60} {...notBlank} />
+        <input
+          name="make"
+          className={inputClass}
+          maxLength={60}
+          defaultValue={vehicle?.make}
+          {...notBlank}
+        />
       </Field>
       <Field label="Model">
-        <input name="model" className={inputClass} maxLength={60} {...notBlank} />
+        <input
+          name="model"
+          className={inputClass}
+          maxLength={60}
+          defaultValue={vehicle?.model}
+          {...notBlank}
+        />
       </Field>
       <Field label="Year" optional>
         <input
@@ -73,6 +95,7 @@ export function VehicleForm({ onSave }: { onSave: (input: VehicleInput) => Promi
           className={inputClass}
           min={1900}
           max={new Date().getFullYear() + 1}
+          defaultValue={vehicle?.year ?? undefined}
         />
       </Field>
       <Field label="Registration" optional>
@@ -81,10 +104,11 @@ export function VehicleForm({ onSave }: { onSave: (input: VehicleInput) => Promi
           className={inputClass}
           maxLength={30}
           autoCapitalize="characters"
+          defaultValue={vehicle?.registration}
         />
       </Field>
       <Field label="Fuel type">
-        <select name="fuelType" className={inputClass} required defaultValue="">
+        <select name="fuelType" className={inputClass} required defaultValue={vehicle?.fuelType ?? ''}>
           <option value="" disabled>
             Choose fuel type
           </option>
@@ -105,10 +129,15 @@ export function VehicleForm({ onSave }: { onSave: (input: VehicleInput) => Promi
             required
             min={0}
             max={9999999}
+            defaultValue={vehicle?.odometer}
           />
         </Field>
         <Field label="Unit">
-          <select name="odometerUnit" className={inputClass} defaultValue="km">
+          <select
+            name="odometerUnit"
+            className={inputClass}
+            defaultValue={vehicle?.odometerUnit ?? 'km'}
+          >
             <option value="km">km</option>
             <option value="mi">miles</option>
           </select>
@@ -126,7 +155,7 @@ export function VehicleForm({ onSave }: { onSave: (input: VehicleInput) => Promi
         <button type="submit" className={primaryButton} disabled={saving}>
           Save vehicle
         </button>
-        <Link to="/vehicles" className={secondaryButton}>
+        <Link to={cancelTo} className={secondaryButton}>
           Cancel
         </Link>
       </div>
