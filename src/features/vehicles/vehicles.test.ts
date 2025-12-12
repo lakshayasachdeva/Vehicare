@@ -4,8 +4,10 @@ import { db } from '../../db/db'
 import {
   addVehicle,
   deleteVehicle,
+  getSelectedVehicle,
   getVehicle,
   listVehicles,
+  selectVehicle,
   updateVehicle,
   type VehicleInput,
 } from './vehicles'
@@ -126,7 +128,6 @@ test('deleting a vehicle removes all its records and no one else\'s', async () =
   const kept = await addVehicle({ ...input, name: 'Kept' })
   await addRecordsFor(gone)
   await addRecordsFor(kept)
-  await db.settings.put({ key: 'selectedVehicleId', value: gone })
 
   await deleteVehicle(gone)
 
@@ -136,5 +137,33 @@ test('deleting a vehicle removes all its records and no one else\'s', async () =
   expect(await db.issueUpdates.toCollection().primaryKeys()).toEqual([`update-${kept}`])
   expect(await db.attachments.toCollection().primaryKeys()).toEqual([`file-${kept}`])
   expect(await db.attachmentData.toCollection().primaryKeys()).toEqual([`file-${kept}`])
+})
+
+test('selects the first vehicle, and keeps it selected when more are added', async () => {
+  expect(await getSelectedVehicle()).toBeNull()
+  const first = await addVehicle({ ...input, name: 'Zed' })
+  await addVehicle({ ...input, name: 'Alpha' })
+  expect((await getSelectedVehicle())?.id).toBe(first)
+})
+
+test('keeps the shown vehicle for data saved before selection existed', async () => {
+  const shown = await addVehicle({ ...input, name: 'Beta' })
+  await db.settings.clear()
+  await addVehicle({ ...input, name: 'Alpha' })
+  expect((await getSelectedVehicle())?.id).toBe(shown)
+})
+
+test('deleting vehicles moves the selection only when it has to', async () => {
+  const a = await addVehicle({ ...input, name: 'A' })
+  const b = await addVehicle({ ...input, name: 'B' })
+  const c = await addVehicle({ ...input, name: 'C' })
+  await selectVehicle(c)
+
+  await deleteVehicle(a)
+  expect((await getSelectedVehicle())?.id).toBe(c)
+  await deleteVehicle(c)
+  expect((await getSelectedVehicle())?.id).toBe(b)
+  await deleteVehicle(b)
+  expect(await getSelectedVehicle()).toBeNull()
   expect(await db.settings.count()).toBe(0)
 })

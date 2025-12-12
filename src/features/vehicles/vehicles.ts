@@ -13,14 +13,16 @@ export const FUEL_LABELS: Record<FuelType, string> = {
   other: 'Other',
 }
 
+/** Adds a vehicle. The first one becomes selected; later ones leave the selection alone. */
 export async function addVehicle(input: VehicleInput): Promise<string> {
   const now = new Date().toISOString()
-  return db.vehicles.add({
-    ...input,
-    id: crypto.randomUUID(),
-    createdAt: now,
-    updatedAt: now,
+  const id = crypto.randomUUID()
+  await db.transaction('rw', db.vehicles, db.settings, async () => {
+    const selected = await getSelectedVehicle()
+    await db.vehicles.add({ ...input, id, createdAt: now, updatedAt: now })
+    await selectVehicle(selected?.id ?? id)
   })
+  return id
 }
 
 export async function updateVehicle(id: string, input: VehicleInput): Promise<void> {
@@ -37,8 +39,13 @@ export async function deleteVehicle(id: string): Promise<void> {
     await db.issueUpdates.where({ vehicleId: id }).delete()
     await db.issues.where({ vehicleId: id }).delete()
     await db.inspections.where({ vehicleId: id }).delete()
-    await db.settings.filter((s) => s.key === 'selectedVehicleId' && s.value === id).delete()
+    const selected = await getSelectedVehicle()
     await db.vehicles.delete(id)
+    if (selected?.id === id) {
+      const [next] = await listVehicles()
+      if (next) await selectVehicle(next.id)
+      else await db.settings.delete('selectedVehicleId')
+    }
   })
 }
 
@@ -51,6 +58,18 @@ export async function getVehicle(id: string): Promise<Vehicle | null> {
 export async function listVehicles(): Promise<Vehicle[]> {
   const vehicles = await db.vehicles.toArray()
   return vehicles.sort((a, b) => a.name.localeCompare(b.name))
+}
+
+export async function selectVehicle(id: string): Promise<void> {
+  await db.settings.put({ key: 'selectedVehicleId', value: id })
+}
+
+/** The vehicle the app is showing, or null when there are none. */
+export async function getSelectedVehicle(): Promise<Vehicle | null> {
+  const setting = await db.settings.get('selectedVehicleId')
+  const selected = setting && (await db.vehicles.get(setting.value))
+  // Vehicles added before selection existed have no setting, so use the first by name.
+  return selected ?? (await listVehicles())[0] ?? null
 }
 
 export function formatOdometer({ odometer, odometerUnit }: Vehicle): string {

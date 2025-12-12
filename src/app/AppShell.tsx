@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { Icon, type IconName } from '../components/Icon'
+import { VehicleSwitcher } from '../features/vehicles/VehicleSwitcher'
 import { UpdatePrompt } from './UpdatePrompt'
 
 const destinations: { to: string; label: string; icon: IconName }[] = [
@@ -16,10 +17,15 @@ export function AppShell() {
   return (
     <div className="flex min-h-dvh flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0 md:pl-56">
       <header className="sticky top-0 z-10 border-b border-line bg-surface pt-[env(safe-area-inset-top)]">
-        <div className="mx-auto flex h-14 max-w-4xl items-center gap-1 px-4">
-          <Link to="/" className="mr-auto font-semibold tracking-tight">
+        <div className="group mx-auto flex h-14 max-w-4xl items-center gap-1 px-4">
+          {/* On phones the switcher takes the place of the app name. */}
+          <Link
+            to="/"
+            className="mr-auto font-semibold tracking-tight max-sm:group-has-[select]:hidden"
+          >
             AutomotivePulse
           </Link>
+          <VehicleSwitcher />
           <NavLink to="/vehicles" className={headerLink}>
             <Icon name="vehicles" />
             <span className="sr-only sm:not-sr-only">Vehicles</span>
