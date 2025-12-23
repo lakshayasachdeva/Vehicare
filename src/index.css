@@ -9,6 +9,8 @@
   --muted: #52616e;
   --accent: #0b6a94;
   --on-accent: #ffffff;
+  --good: #1b6e3a;
+  --warning: #855400;
   --danger: #b3261e;
   --on-danger: #ffffff;
 }
@@ -22,6 +24,8 @@
     --muted: #9fb0bd;
     --accent: #5cc8f2;
     --on-accent: #0e161d;
+    --good: #7fdc9c;
+    --warning: #f3c169;
     --danger: #ff9c94;
     --on-danger: #0e161d;
   }
@@ -36,6 +40,8 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
+  --color-good: var(--good);
+  --color-warning: var(--warning);
   --color-danger: var(--danger);
   --color-on-danger: var(--on-danger);
 }
