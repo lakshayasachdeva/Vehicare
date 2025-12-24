@@ -25,6 +25,7 @@ export function NewCheckPage() {
         <CheckForm
           key={vehicle.id}
           vehicle={vehicle}
+          cancelTo="/checks"
           onSave={(input) => save(vehicle.id, input)}
         />
       )}

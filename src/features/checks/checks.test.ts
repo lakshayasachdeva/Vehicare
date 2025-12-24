@@ -3,7 +3,15 @@ import { beforeEach, expect, test } from 'vitest'
 import { db } from '../../db/db'
 import type { Condition, Inspection } from '../../db/types'
 import { addVehicle, getVehicle } from '../vehicles/vehicles'
-import { addCheck, type CheckInput, countConditions, listChecks } from './checks'
+import {
+  addCheck,
+  type CheckInput,
+  countConditions,
+  deleteCheck,
+  getCheck,
+  listChecks,
+  updateCheck,
+} from './checks'
 
 const result = (condition: Condition) => ({ condition, note: '' })
 
@@ -75,4 +83,61 @@ test('counts conditions worst first and skips empty ones', () => {
     Object.keys(results).map((system) => [system, result('good')]),
   ) as Inspection['results']
   expect(countConditions(allGood)).toEqual([{ condition: 'good', count: 7 }])
+})
+
+test('updates a check and raises the odometer, but never lowers it', async () => {
+  const id = await addCheck(vehicleId, input)
+  const changed: CheckInput = {
+    date: '2025-01-06',
+    odometer: 42500,
+    notes: '',
+    results: { ...results, brakes: result('good') },
+  }
+
+  await updateCheck(id, changed)
+  expect(await getCheck(id)).toMatchObject({ check: changed, vehicle: { odometer: 42500 } })
+
+  await updateCheck(id, { ...changed, odometer: 100 })
+  expect(await getCheck(id)).toMatchObject({
+    check: { odometer: 100 },
+    vehicle: { odometer: 42500 },
+  })
+})
+
+test('refuses to update a check that was deleted', async () => {
+  await expect(updateCheck('missing', input)).rejects.toThrow('no longer exists')
+  expect(await db.inspections.count()).toBe(0)
+  expect(await getCheck('missing')).toBeNull()
+})
+
+test('deleting a check removes its attachments and nothing else', async () => {
+  const gone = await addCheck(vehicleId, input)
+  const kept = await addCheck(vehicleId, input)
+  const files = [
+    ['gone-file', 'inspection', gone],
+    ['kept-file', 'inspection', kept],
+    // Same owner id, different kind of owner.
+    ['issue-file', 'issue', gone],
+  ] as const
+  for (const [id, ownerType, ownerId] of files) {
+    await db.attachments.add({
+      id,
+      vehicleId,
+      ownerType,
+      ownerId,
+      name: 'photo.jpg',
+      mimeType: 'image/jpeg',
+      size: 1,
+      thumbnail: null,
+      createdAt: '2025-01-05T00:00:00.000Z',
+    })
+    await db.attachmentData.add({ id, blob: new Blob(['x']) })
+  }
+
+  await deleteCheck(gone)
+
+  expect((await listChecks(vehicleId)).map((check) => check.id)).toEqual([kept])
+  const left = ['issue-file', 'kept-file']
+  expect(await db.attachments.toCollection().primaryKeys()).toEqual(left)
+  expect(await db.attachmentData.toCollection().primaryKeys()).toEqual(left)
 })

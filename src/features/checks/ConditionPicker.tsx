@@ -16,10 +16,13 @@ const conditions = Object.keys(CONDITION_LABELS) as Condition[]
 export function ConditionPicker({
   system,
   condition,
+  note,
   onChange,
 }: {
   system: VehicleSystem
   condition: Condition
+  /** The saved note to start from. */
+  note?: string
   onChange: (condition: Condition) => void
 }) {
   const label = SYSTEM_LABELS[system]
@@ -50,6 +53,7 @@ export function ConditionPicker({
           aria-label={`${label} note`}
           placeholder="What did you notice? (optional)"
           maxLength={300}
+          defaultValue={note}
           className={`${inputClass} mt-2`}
         />
       )}

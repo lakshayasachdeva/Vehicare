@@ -5,6 +5,7 @@ import { getSelectedVehicle, listVehicles, selectVehicle } from './vehicles'
 export function VehicleSwitcher() {
   const navigate = useNavigate()
   const openVehicleId = useMatch('/vehicles/:vehicleId')?.params.vehicleId
+  const openCheckId = useMatch('/checks/:checkId/*')?.params.checkId
   const data = useLiveQuery(async () => ({
     vehicles: await listVehicles(),
     selected: await getSelectedVehicle(),
@@ -16,6 +17,8 @@ export function VehicleSwitcher() {
     await selectVehicle(id)
     // On a profile, follow the switch so the page and the header agree.
     if (openVehicleId && openVehicleId !== 'new') await navigate(`/vehicles/${id}`)
+    // A saved check belongs to one vehicle, so go to the new vehicle's list.
+    if (openCheckId && openCheckId !== 'new') await navigate('/checks')
   }
 
   return (

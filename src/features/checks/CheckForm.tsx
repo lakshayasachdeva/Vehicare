@@ -9,18 +9,24 @@ import { ConditionPicker } from './ConditionPicker'
 
 type Conditions = Record<keyof Inspection['results'], Condition>
 
-const nothingChecked = Object.fromEntries(
-  VEHICLE_SYSTEMS.map((system) => [system, 'not-checked']),
-) as Conditions
+const startingConditions = (check?: Inspection) =>
+  Object.fromEntries(
+    VEHICLE_SYSTEMS.map((system) => [system, check?.results[system].condition ?? 'not-checked']),
+  ) as Conditions
 
 export function CheckForm({
   vehicle,
+  check,
+  cancelTo,
   onSave,
 }: {
   vehicle: Vehicle
+  /** The check being edited. Leave out to record a new one. */
+  check?: Inspection
+  cancelTo: string
   onSave: (input: CheckInput) => Promise<void>
 }) {
-  const [conditions, setConditions] = useState(nothingChecked)
+  const [conditions, setConditions] = useState(() => startingConditions(check))
   const [saving, setSaving] = useState(false)
   const [problem, setProblem] = useState('')
 
@@ -74,7 +80,7 @@ export function CheckForm({
             required
             min="1950-01-01"
             max={today()}
-            defaultValue={today()}
+            defaultValue={check?.date ?? today()}
           />
         </Field>
         <Field label={`Odometer (${vehicle.odometerUnit})`}>
@@ -86,7 +92,7 @@ export function CheckForm({
             required
             min={0}
             max={9999999}
-            defaultValue={vehicle.odometer}
+            defaultValue={check?.odometer ?? vehicle.odometer}
           />
         </Field>
       </div>
@@ -97,6 +103,7 @@ export function CheckForm({
             key={system}
             system={system}
             condition={conditions[system]}
+            note={check?.results[system].note}
             onChange={(condition) => {
               setConditions((current) => ({ ...current, [system]: condition }))
               setProblem('')
@@ -106,7 +113,13 @@ export function CheckForm({
       </div>
 
       <Field label="Overall notes" optional>
-        <textarea name="notes" rows={3} maxLength={2000} className={`${inputClass} py-2.5`} />
+        <textarea
+          name="notes"
+          rows={3}
+          maxLength={2000}
+          className={`${inputClass} py-2.5`}
+          defaultValue={check?.notes}
+        />
       </Field>
 
       {problem && (
@@ -119,7 +132,7 @@ export function CheckForm({
         <button type="submit" className={primaryButton} disabled={saving}>
           Save check
         </button>
-        <Link to="/checks" className={secondaryButton}>
+        <Link to={cancelTo} className={secondaryButton}>
           Cancel
         </Link>
       </div>

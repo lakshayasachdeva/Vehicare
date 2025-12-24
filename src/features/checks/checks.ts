@@ -3,6 +3,7 @@ import { db } from '../../db/db'
 import {
   type Condition,
   type Inspection,
+  type Vehicle,
   VEHICLE_SYSTEMS,
   type VehicleSystem,
 } from '../../db/types'
@@ -31,14 +32,50 @@ export async function addCheck(vehicleId: string, input: CheckInput): Promise<st
   const now = new Date().toISOString()
   const id = crypto.randomUUID()
   await db.transaction('rw', db.inspections, db.vehicles, async () => {
-    const vehicle = await db.vehicles.get(vehicleId)
-    if (!vehicle) throw new Error('This vehicle no longer exists')
+    await raiseOdometer(vehicleId, input.odometer, now)
     await db.inspections.add({ ...input, id, vehicleId, createdAt: now, updatedAt: now })
-    if (input.odometer > vehicle.odometer) {
-      await db.vehicles.update(vehicleId, { odometer: input.odometer, updatedAt: now })
-    }
   })
   return id
+}
+
+/** Changes a check. Like a new check, it can raise the vehicle's odometer but not lower it. */
+export async function updateCheck(id: string, input: CheckInput): Promise<void> {
+  const now = new Date().toISOString()
+  await db.transaction('rw', db.inspections, db.vehicles, async () => {
+    const check = await db.inspections.get(id)
+    if (!check) throw new Error('This check no longer exists')
+    await raiseOdometer(check.vehicleId, input.odometer, now)
+    await db.inspections.update(id, { ...input, updatedAt: now })
+  })
+}
+
+async function raiseOdometer(vehicleId: string, odometer: number, now: string): Promise<void> {
+  const vehicle = await db.vehicles.get(vehicleId)
+  if (!vehicle) throw new Error('This vehicle no longer exists')
+  if (odometer > vehicle.odometer) {
+    await db.vehicles.update(vehicleId, { odometer, updatedAt: now })
+  }
+}
+
+/** Deletes a check and its attachments, or nothing at all. */
+export async function deleteCheck(id: string): Promise<void> {
+  await db.transaction('rw', db.inspections, db.attachments, db.attachmentData, async () => {
+    const attachmentIds = await db.attachments
+      .where({ ownerType: 'inspection', ownerId: id })
+      .primaryKeys()
+    await db.attachmentData.bulkDelete(attachmentIds)
+    await db.attachments.bulkDelete(attachmentIds)
+    await db.inspections.delete(id)
+  })
+}
+
+/** A check with the vehicle it belongs to, or null if there is none with this id. */
+export async function getCheck(
+  id: string,
+): Promise<{ check: Inspection; vehicle: Vehicle } | null> {
+  const check = await db.inspections.get(id)
+  const vehicle = check && (await db.vehicles.get(check.vehicleId))
+  return vehicle ? { check, vehicle } : null
 }
 
 /** A vehicle's checks, newest first. */

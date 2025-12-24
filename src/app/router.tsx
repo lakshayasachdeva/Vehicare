@@ -2,6 +2,8 @@ import { createHashRouter } from 'react-router'
 import { EmptyState } from '../components/EmptyState'
 import { Page } from '../components/Page'
 import { ChecksPage } from '../features/checks/ChecksPage'
+import { CheckPage } from '../features/checks/CheckPage'
+import { EditCheckPage } from '../features/checks/EditCheckPage'
 import { NewCheckPage } from '../features/checks/NewCheckPage'
 import { DashboardPage } from '../features/dashboard/DashboardPage'
 import { HistoryPage } from '../features/history/HistoryPage'
@@ -29,6 +31,8 @@ export const router = createHashRouter([
       { path: '/', element: <DashboardPage /> },
       { path: '/checks', element: <ChecksPage /> },
       { path: '/checks/new', element: <NewCheckPage /> },
+      { path: '/checks/:checkId', element: <CheckPage /> },
+      { path: '/checks/:checkId/edit', element: <EditCheckPage /> },
       { path: '/issues', element: <IssuesPage /> },
       { path: '/history', element: <HistoryPage /> },
       { path: '/vehicles', element: <VehiclesPage /> },

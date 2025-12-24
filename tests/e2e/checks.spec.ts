@@ -77,3 +77,68 @@ test('keeps each vehicle\'s checks separate', async ({ page }) => {
   await page.getByLabel('Selected vehicle').selectOption('Daily')
   await expect(page.getByText('No health checks yet')).toBeVisible()
 })
+
+async function addCheck(page: Page) {
+  await page.goto('/#/checks/new')
+  await choose(page, 'Engine', 'Good')
+  await choose(page, 'Brakes', 'Critical')
+  await page.getByLabel('Brakes note').fill('Grinding noise')
+  await page.getByLabel('Overall notes').fill('After a long drive')
+  await page.getByRole('button', { name: 'Save check' }).click()
+  await page.getByRole('main').getByRole('listitem').getByRole('link').click()
+  await expect(page.getByRole('link', { name: 'Edit check' })).toBeVisible()
+}
+
+test('opens a check and edits it', async ({ page }) => {
+  await addVehicle(page, 'Daily')
+  await addCheck(page)
+  const main = page.getByRole('main')
+  const brakes = main.getByRole('listitem').filter({ hasText: 'Brakes' })
+  await expect(main).toContainText('Daily')
+  await expect(main).toContainText('After a long drive')
+  await expect(brakes).toContainText('Critical')
+  await expect(brakes).toContainText('Grinding noise')
+
+  await page.getByRole('link', { name: 'Edit check' }).click()
+  await expect(page.getByLabel('Brakes note')).toHaveValue('Grinding noise')
+  await expect(page.getByLabel('Overall notes')).toHaveValue('After a long drive')
+  await choose(page, 'Brakes', 'Good')
+  await page.getByLabel('Brakes note').fill('New pads fitted')
+  // Unmarking a system also drops its note.
+  await choose(page, 'Engine', 'Not checked')
+  await page.getByRole('button', { name: 'Save check' }).click()
+
+  await expect(page.getByRole('link', { name: 'Edit check' })).toBeVisible()
+  await page.reload()
+  await expect(brakes).toContainText('Good')
+  await expect(brakes).toContainText('New pads fitted')
+  await expect(main.getByRole('listitem').filter({ hasText: 'Engine' })).toContainText(
+    'Not checked',
+  )
+})
+
+test('deletes a check only after confirmation', async ({ page }) => {
+  await addVehicle(page, 'Daily')
+  await addCheck(page)
+  const opened = page.url()
+  const dialog = page.getByRole('dialog')
+  const open = () => page.getByRole('main').getByRole('button', { name: 'Delete check' }).click()
+
+  await open()
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect(dialog).toBeHidden()
+  await open()
+  await dialog.getByRole('button', { name: 'Delete check' }).click()
+
+  await expect(page.getByText('No health checks yet')).toBeVisible()
+  await page.goto(opened)
+  await expect(page.getByRole('heading', { name: 'Check not found' })).toBeVisible()
+})
+
+test('switching vehicle leaves a check that belongs to the other one', async ({ page }) => {
+  await addVehicle(page, 'Daily')
+  await addVehicle(page, 'Weekend')
+  await addCheck(page)
+  await page.getByLabel('Selected vehicle').selectOption('Weekend')
+  await expect(page.getByText('No health checks yet')).toBeVisible()
+})
