@@ -7,7 +7,10 @@ import { EditCheckPage } from '../features/checks/EditCheckPage'
 import { NewCheckPage } from '../features/checks/NewCheckPage'
 import { DashboardPage } from '../features/dashboard/DashboardPage'
 import { HistoryPage } from '../features/history/HistoryPage'
+import { EditIssuePage } from '../features/issues/EditIssuePage'
+import { IssuePage } from '../features/issues/IssuePage'
 import { IssuesPage } from '../features/issues/IssuesPage'
+import { NewIssuePage } from '../features/issues/NewIssuePage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { EditVehiclePage } from '../features/vehicles/EditVehiclePage'
 import { NewVehiclePage } from '../features/vehicles/NewVehiclePage'
@@ -34,6 +37,9 @@ export const router = createHashRouter([
       { path: '/checks/:checkId', element: <CheckPage /> },
       { path: '/checks/:checkId/edit', element: <EditCheckPage /> },
       { path: '/issues', element: <IssuesPage /> },
+      { path: '/issues/new', element: <NewIssuePage /> },
+      { path: '/issues/:issueId', element: <IssuePage /> },
+      { path: '/issues/:issueId/edit', element: <EditIssuePage /> },
       { path: '/history', element: <HistoryPage /> },
       { path: '/vehicles', element: <VehiclesPage /> },
       { path: '/vehicles/new', element: <NewVehiclePage /> },

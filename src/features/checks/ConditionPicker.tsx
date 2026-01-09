@@ -1,14 +1,14 @@
+import { Chip } from '../../components/Chip'
 import { inputClass } from '../../components/Field'
 import type { Condition, VehicleSystem } from '../../db/types'
 import { CONDITION_LABELS, SYSTEM_LABELS } from './checks'
 
-const selectedStyle: Record<Condition, string> = {
-  good: 'has-checked:border-good has-checked:bg-good/10 has-checked:text-good',
-  'needs-attention':
-    'has-checked:border-warning has-checked:bg-warning/10 has-checked:text-warning',
-  critical: 'has-checked:border-danger has-checked:bg-danger/10 has-checked:text-danger',
-  'not-checked': 'has-checked:border-muted has-checked:bg-muted/10 has-checked:text-ink',
-}
+const conditionColors = {
+  good: 'good',
+  'needs-attention': 'warning',
+  critical: 'danger',
+  'not-checked': 'neutral',
+} as const
 
 const conditions = Object.keys(CONDITION_LABELS) as Condition[]
 
@@ -31,20 +31,16 @@ export function ConditionPicker({
       <legend className="float-left mb-2 w-full font-medium">{label}</legend>
       <div className="clear-both grid grid-cols-2 gap-2 sm:grid-cols-4">
         {conditions.map((option) => (
-          <label
+          <Chip
             key={option}
-            className={`relative flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-line px-2 text-center text-sm text-muted has-checked:font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${selectedStyle[option]}`}
-          >
-            <input
-              type="radio"
-              name={`${system}-condition`}
-              value={option}
-              checked={condition === option}
-              onChange={() => onChange(option)}
-              className="sr-only"
-            />
-            {CONDITION_LABELS[option]}
-          </label>
+            type="radio"
+            name={`${system}-condition`}
+            value={option}
+            label={CONDITION_LABELS[option]}
+            color={conditionColors[option]}
+            checked={condition === option}
+            onChange={() => onChange(option)}
+          />
         ))}
       </div>
       {condition !== 'not-checked' && (
