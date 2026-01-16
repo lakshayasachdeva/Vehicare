@@ -4,12 +4,12 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { secondaryButton } from '../../components/buttons'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Page } from '../../components/Page'
-import type { IssueUpdate } from '../../db/types'
 import { formatDate, formatDateTime } from '../../lib/dates'
 import { IssueNotFound } from './IssueNotFound'
 import { IssueUpdateForm } from './IssueUpdateForm'
 import {
   deleteIssue,
+  describeUpdate,
   formatSystems,
   getIssue,
   SEVERITY_LABELS,
@@ -109,10 +109,4 @@ export function IssuePage() {
       )}
     </Page>
   )
-}
-
-function describeUpdate({ fromStatus, toStatus }: IssueUpdate): string {
-  if (fromStatus === null) return 'Issue reported'
-  if (fromStatus === toStatus) return 'Note added'
-  return `${STATUS_LABELS[fromStatus]} → ${STATUS_LABELS[toStatus]}`
 }

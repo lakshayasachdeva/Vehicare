@@ -6,7 +6,7 @@ import { Page } from '../../components/Page'
 import { formatDate } from '../../lib/dates'
 import { NoVehicles } from '../vehicles/NoVehicles'
 import { getSelectedVehicle } from '../vehicles/vehicles'
-import { CONDITION_LABELS, countConditions, listChecks } from './checks'
+import { listChecks, summariseResults } from './checks'
 
 export function ChecksPage() {
   const data = useLiveQuery(async () => {
@@ -44,14 +44,7 @@ export function ChecksPage() {
                 >
                   <div>
                     <h2 className="font-medium">{formatDate(check.date)}</h2>
-                    <p className="text-sm text-muted">
-                      {countConditions(check.results)
-                        .map(
-                          ({ condition, count }) =>
-                            `${count} ${CONDITION_LABELS[condition].toLowerCase()}`,
-                        )
-                        .join(' · ')}
-                    </p>
+                    <p className="text-sm text-muted">{summariseResults(check.results)}</p>
                   </div>
                   <p className="tabular-nums">
                     {check.odometer.toLocaleString()} {vehicle.odometerUnit}

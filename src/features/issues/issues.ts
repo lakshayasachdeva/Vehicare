@@ -139,3 +139,9 @@ export async function listIssues(vehicleId: string): Promise<Issue[]> {
 export function formatSystems(systems: IssueSystem[]): string {
   return systems.map((system) => ISSUE_SYSTEM_LABELS[system]).join(', ')
 }
+
+export function describeUpdate({ fromStatus, toStatus }: IssueUpdate): string {
+  if (fromStatus === null) return 'Issue reported'
+  if (fromStatus === toStatus) return 'Note added'
+  return `${STATUS_LABELS[fromStatus]} → ${STATUS_LABELS[toStatus]}`
+}

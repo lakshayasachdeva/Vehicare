@@ -1,8 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, useSearchParams } from 'react-router'
 import { primaryButton } from '../../components/buttons'
-import { Chip } from '../../components/Chip'
 import { EmptyState } from '../../components/EmptyState'
+import { FilterChips } from '../../components/FilterChips'
 import { Page } from '../../components/Page'
 import { formatDate } from '../../lib/dates'
 import { NoVehicles } from '../vehicles/NoVehicles'
@@ -45,24 +45,14 @@ export function IssuesPage() {
           <Link to="/issues/new" className={primaryButton}>
             Report an issue
           </Link>
-          <fieldset className="my-5">
-            <legend className="sr-only">Show issues by status</legend>
-            <div className="flex flex-wrap gap-2">
-              {filters.map(([value, label]) => (
-                <Chip
-                  key={value}
-                  type="radio"
-                  name="filter"
-                  value={value}
-                  label={label}
-                  checked={filter === value}
-                  onChange={() =>
-                    setParams(value === 'all' ? {} : { status: value }, { replace: true })
-                  }
-                />
-              ))}
-            </div>
-          </fieldset>
+          <FilterChips
+            legend="Show issues by status"
+            options={filters}
+            value={filter}
+            onChange={(value) =>
+              setParams(value === 'all' ? {} : { status: value }, { replace: true })
+            }
+          />
           {shown.length === 0 ? (
             <p className="text-muted">No {filterLabel.toLowerCase()} issues.</p>
           ) : (

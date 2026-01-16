@@ -101,3 +101,10 @@ export function countConditions(
     }))
     .filter(({ count }) => count > 0)
 }
+
+/** For example "1 critical · 6 good". */
+export function summariseResults(results: Inspection['results']): string {
+  return countConditions(results)
+    .map(({ condition, count }) => `${count} ${CONDITION_LABELS[condition].toLowerCase()}`)
+    .join(' · ')
+}

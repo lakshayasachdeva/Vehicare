@@ -1,10 +1,13 @@
 import type { LocalDate, Timestamp } from '../db/types'
 
-/** Today on the user's calendar. toISOString would give the UTC date instead. */
-export function today(): LocalDate {
-  const now = new Date()
+/** The day on the user's calendar. toISOString would give the UTC date instead. */
+export function toLocalDate(moment: Date): LocalDate {
   const pad = (value: number) => String(value).padStart(2, '0')
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+  return `${moment.getFullYear()}-${pad(moment.getMonth() + 1)}-${pad(moment.getDate())}`
+}
+
+export function today(): LocalDate {
+  return toLocalDate(new Date())
 }
 
 export function formatDate(date: LocalDate): string {
