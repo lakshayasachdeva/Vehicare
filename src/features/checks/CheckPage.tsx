@@ -4,17 +4,11 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { primaryButton, secondaryButton } from '../../components/buttons'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Page } from '../../components/Page'
-import { type Condition, VEHICLE_SYSTEMS } from '../../db/types'
+import { VEHICLE_SYSTEMS } from '../../db/types'
 import { formatDate } from '../../lib/dates'
 import { CheckNotFound } from './CheckNotFound'
 import { CONDITION_LABELS, deleteCheck, getCheck, SYSTEM_LABELS } from './checks'
-
-const conditionStyle: Record<Condition, string> = {
-  good: 'font-medium text-good',
-  'needs-attention': 'font-medium text-warning',
-  critical: 'font-medium text-danger',
-  'not-checked': 'text-muted',
-}
+import { conditionText } from './styles'
 
 export function CheckPage() {
   const { checkId = '' } = useParams()
@@ -45,7 +39,7 @@ export function CheckPage() {
             <li key={system} className="py-3.5">
               <div className="flex justify-between gap-6">
                 <h2>{SYSTEM_LABELS[system]}</h2>
-                <p className={conditionStyle[condition]}>{CONDITION_LABELS[condition]}</p>
+                <p className={conditionText[condition]}>{CONDITION_LABELS[condition]}</p>
               </div>
               {note && <p className="mt-1 text-sm break-words text-muted">{note}</p>}
             </li>

@@ -3,11 +3,14 @@ import { useSearchParams } from 'react-router'
 import { EmptyState } from '../../components/EmptyState'
 import { FilterChips } from '../../components/FilterChips'
 import { Page } from '../../components/Page'
-import { formatDate } from '../../lib/dates'
+import { listChecks } from '../checks/checks'
+import { listIssues } from '../issues/issues'
 import { NoVehicles } from '../vehicles/NoVehicles'
 import { getSelectedVehicle } from '../vehicles/vehicles'
-import { groupByDay, listHistory } from './history'
-import { HistoryEntryLink } from './HistoryEntryLink'
+import { HealthOverview } from './HealthOverview'
+import { listHistory } from './history'
+import { healthOverview } from './overview'
+import { Timeline } from './Timeline'
 
 const filters: [string, string][] = [
   ['all', 'All'],
@@ -23,14 +26,17 @@ export function HistoryPage() {
 
   const data = useLiveQuery(async () => {
     const vehicle = await getSelectedVehicle()
-    return { vehicle, entries: vehicle ? await listHistory(vehicle.id) : [] }
+    if (!vehicle) return { vehicle }
+    return {
+      vehicle,
+      entries: await listHistory(vehicle.id),
+      overview: healthOverview(await listChecks(vehicle.id), await listIssues(vehicle.id)),
+    }
   })
   const vehicle = data?.vehicle
   const entries = data?.entries ?? []
-  const days = groupByDay(
-    entries.filter(
-      (entry) => filter === 'all' || (filter === 'checks') === (entry.kind === 'check'),
-    ),
+  const shown = entries.filter(
+    (entry) => filter === 'all' || (filter === 'checks') === (entry.kind === 'check'),
   )
 
   return (
@@ -44,6 +50,9 @@ export function HistoryPage() {
       )}
       {vehicle && entries.length > 0 && (
         <>
+          <h2 className="mb-2 font-medium">Health overview</h2>
+          <HealthOverview systems={data.overview ?? []} />
+          <h2 className="mt-7 font-medium">Timeline</h2>
           <FilterChips
             legend="Show in history"
             options={filters}
@@ -52,23 +61,10 @@ export function HistoryPage() {
               setParams(value === 'all' ? {} : { show: value }, { replace: true })
             }
           />
-          {days.length === 0 && (
+          {shown.length === 0 && (
             <p className="text-muted">No {filterLabel.toLowerCase()} recorded yet.</p>
           )}
-          <ol className="grid gap-5">
-            {days.map((day) => (
-              <li key={day.date}>
-                <h2 className="mb-2 text-sm font-medium text-muted">{formatDate(day.date)}</h2>
-                <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
-                  {day.entries.map((entry) => (
-                    <li key={entry.id}>
-                      <HistoryEntryLink entry={entry} vehicle={vehicle} />
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ol>
+          <Timeline entries={shown} vehicle={vehicle} />
         </>
       )}
     </Page>

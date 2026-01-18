@@ -136,6 +136,15 @@ export async function listIssues(vehicleId: string): Promise<Issue[]> {
   )
 }
 
+const severityOrder: Severity[] = ['critical', 'moderate', 'low']
+
+/** Open and investigating issues, most severe first and otherwise in the order given. */
+export function unresolvedIssues(issues: Issue[]): Issue[] {
+  return issues
+    .filter((issue) => issue.status !== 'resolved')
+    .sort((a, b) => severityOrder.indexOf(a.severity) - severityOrder.indexOf(b.severity))
+}
+
 export function formatSystems(systems: IssueSystem[]): string {
   return systems.map((system) => ISSUE_SYSTEM_LABELS[system]).join(', ')
 }

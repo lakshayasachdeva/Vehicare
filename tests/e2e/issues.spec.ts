@@ -1,8 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { addVehicle } from './helpers'
-
-const chip = (page: Page, group: string, label: string) =>
-  page.getByRole('group', { name: group }).getByText(label, { exact: true })
+import { addVehicle, chip } from './helpers'
 
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
 

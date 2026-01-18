@@ -11,3 +11,7 @@ export async function addVehicle(page: Page, name: string) {
   await page.getByRole('button', { name: 'Save vehicle' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'My vehicles' })).toBeVisible()
 }
+
+/** One option in a named group of chips. */
+export const chip = (page: Page, group: string, label: string) =>
+  page.getByRole('group', { name: group }).getByText(label, { exact: true })

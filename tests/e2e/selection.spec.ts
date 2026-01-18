@@ -12,7 +12,7 @@ test('switches vehicles and remembers the choice after a refresh', async ({ page
   await addVehicle(page, 'Daily')
   await addVehicle(page, 'Weekend')
   const switcher = page.getByLabel('Selected vehicle')
-  const shown = page.getByRole('main').getByRole('heading', { level: 2 })
+  const shown = page.getByRole('main').getByRole('heading', { level: 2 }).first()
   await expect(switcher.locator('option:checked')).toHaveText('Daily')
 
   await page.getByRole('link', { name: 'Dashboard', exact: true }).click()

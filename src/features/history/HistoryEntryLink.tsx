@@ -29,7 +29,7 @@ function Details({ entry, vehicle }: { entry: HistoryEntry; vehicle: Vehicle }) 
     const { check } = entry
     return (
       <>
-        <h3 className="font-medium">Health check</h3>
+        <p className="font-medium">Health check</p>
         <p className="text-sm text-muted">{summariseResults(check.results)}</p>
         <p className="text-sm text-muted tabular-nums">
           {check.odometer.toLocaleString()} {vehicle.odometerUnit}
@@ -42,7 +42,7 @@ function Details({ entry, vehicle }: { entry: HistoryEntry; vehicle: Vehicle }) 
   if (entry.kind === 'issue-reported') {
     return (
       <>
-        <h3 className="font-medium">Issue reported</h3>
+        <p className="font-medium">Issue reported</p>
         <p className="break-words">{issue.title}</p>
         <p className="text-sm text-muted">
           <span className={severityText[issue.severity]}>{SEVERITY_LABELS[issue.severity]}</span>
@@ -57,7 +57,7 @@ function Details({ entry, vehicle }: { entry: HistoryEntry; vehicle: Vehicle }) 
 
   return (
     <>
-      <h3 className="font-medium">{describeUpdate(entry.update)}</h3>
+      <p className="font-medium">{describeUpdate(entry.update)}</p>
       <p className="break-words">{issue.title}</p>
       {entry.update.note && (
         <p className="text-sm break-words whitespace-pre-line text-muted">{entry.update.note}</p>

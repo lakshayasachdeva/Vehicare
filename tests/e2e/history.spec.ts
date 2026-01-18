@@ -1,8 +1,5 @@
-import { expect, type Page, test } from '@playwright/test'
-import { addVehicle } from './helpers'
-
-const chip = (page: Page, group: string, label: string) =>
-  page.getByRole('group', { name: group }).getByText(label, { exact: true })
+import { expect, test } from '@playwright/test'
+import { addVehicle, chip } from './helpers'
 
 test('shows checks and issues on one timeline, offline', async ({ page, context }) => {
   await addVehicle(page, 'Daily')
@@ -34,6 +31,13 @@ test('shows checks and issues on one timeline, offline', async ({ page, context 
   // Newest first: today's update, then the report, then the earlier check.
   await page.getByRole('link', { name: 'History', exact: true }).click()
   await page.reload()
+  const system = (name: string) =>
+    page.getByRole('main').getByRole('listitem').filter({ has: page.getByRole('heading', { name }) })
+  await expect(system('Engine')).toContainText('Good')
+  await expect(system('Brakes')).toContainText('Not checked')
+  // The only brake issue is resolved, so it is not counted.
+  await expect(system('Brakes')).not.toContainText('unresolved')
+
   const entries = page.getByRole('main').getByRole('link')
   await expect(entries).toHaveCount(3)
   await expect(entries.nth(0)).toContainText('Open → Resolved')

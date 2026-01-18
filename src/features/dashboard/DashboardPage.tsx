@@ -1,20 +1,127 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 import { Page } from '../../components/Page'
+import { CheckLink } from '../checks/CheckLink'
+import { listChecks } from '../checks/checks'
+import { listHistory } from '../history/history'
+import { Timeline } from '../history/Timeline'
+import { IssueLink } from '../issues/IssueLink'
+import { listIssues, unresolvedIssues } from '../issues/issues'
 import { NoVehicles } from '../vehicles/NoVehicles'
 import { VehicleLink } from '../vehicles/VehicleLink'
 import { getSelectedVehicle } from '../vehicles/vehicles'
 
+const card = 'overflow-hidden rounded-xl border border-line bg-surface'
+
 export function DashboardPage() {
-  const vehicle = useLiveQuery(getSelectedVehicle)
+  const data = useLiveQuery(async () => {
+    const vehicle = await getSelectedVehicle()
+    if (!vehicle) return { vehicle }
+    const [latestCheck] = await listChecks(vehicle.id)
+    return {
+      vehicle,
+      latestCheck,
+      unresolved: unresolvedIssues(await listIssues(vehicle.id)),
+      activity: (await listHistory(vehicle.id)).slice(0, 5),
+    }
+  })
+
+  if (!data) return <Page title="Dashboard">{null}</Page>
+  if (!data.vehicle) {
+    return (
+      <Page title="Dashboard">
+        <NoVehicles />
+      </Page>
+    )
+  }
+
+  const { vehicle, latestCheck, unresolved, activity } = data
+  const critical = unresolved.filter((issue) => issue.severity === 'critical').length
 
   return (
     <Page title="Dashboard">
-      {vehicle === null && <NoVehicles />}
-      {vehicle && (
-        <div className="overflow-hidden rounded-xl border border-line bg-surface">
+      <div className="grid gap-7">
+        <div className={card}>
           <VehicleLink vehicle={vehicle} />
         </div>
-      )}
+
+        <Section title="Latest check" link={{ to: '/checks/new', label: 'Start a check' }}>
+          {latestCheck ? (
+            <div className={card}>
+              <CheckLink check={latestCheck} vehicle={vehicle} />
+            </div>
+          ) : (
+            <p className="text-muted">No health checks yet.</p>
+          )}
+        </Section>
+
+        <Section title="Issues" link={{ to: '/issues', label: 'See all issues' }}>
+          <dl className="grid grid-cols-2 gap-3">
+            <Count label="Unresolved" value={unresolved.length} />
+            <Count label="Critical" value={critical} urgent={critical > 0} />
+          </dl>
+          {unresolved.length > 0 && (
+            <ul className={`${card} mt-3 divide-y divide-line`}>
+              {unresolved.slice(0, 3).map((issue) => (
+                <li key={issue.id}>
+                  <IssueLink issue={issue} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+
+        {activity.length > 0 && (
+          <Section title="Recent activity" link={{ to: '/history', label: 'See full history' }}>
+            <Timeline entries={activity} vehicle={vehicle} />
+          </Section>
+        )}
+      </div>
     </Page>
+  )
+}
+
+function Section({
+  title,
+  link,
+  children,
+}: {
+  title: string
+  link: { to: string; label: string }
+  children: ReactNode
+}) {
+  return (
+    <section aria-label={title}>
+      <div className="mb-1 flex items-center justify-between gap-4">
+        <h2 className="font-medium">{title}</h2>
+        <Link
+          to={link.to}
+          className="flex min-h-11 items-center text-sm font-medium text-accent hover:underline"
+        >
+          {link.label}
+        </Link>
+      </div>
+      {children}
+    </section>
+  )
+}
+
+function Count({
+  label,
+  value,
+  urgent = false,
+}: {
+  label: string
+  value: number
+  urgent?: boolean
+}) {
+  return (
+    <div className={`${card} flex flex-col-reverse px-5 py-3.5`}>
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className={`text-2xl font-semibold tabular-nums ${urgent ? 'text-danger' : ''}`}>
+        {value}
+      </dd>
+    </div>
   )
 }
