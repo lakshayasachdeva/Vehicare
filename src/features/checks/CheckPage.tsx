@@ -6,6 +6,7 @@ import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Page } from '../../components/Page'
 import { VEHICLE_SYSTEMS } from '../../db/types'
 import { formatDate } from '../../lib/dates'
+import { Photos } from '../attachments/Photos'
 import { CheckNotFound } from './CheckNotFound'
 import { CONDITION_LABELS, deleteCheck, getCheck, SYSTEM_LABELS } from './checks'
 import { conditionText } from './styles'
@@ -52,6 +53,9 @@ export function CheckPage() {
           <p className="mt-1 break-words whitespace-pre-line text-muted">{check.notes}</p>
         </section>
       )}
+      <div className="mt-5">
+        <Photos key={check.id} vehicleId={vehicle.id} ownerType="inspection" ownerId={check.id} />
+      </div>
       <div className="mt-5 flex flex-wrap gap-3">
         <Link to={`/checks/${check.id}/edit`} className={primaryButton}>
           Edit check

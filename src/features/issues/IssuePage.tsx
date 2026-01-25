@@ -5,6 +5,7 @@ import { secondaryButton } from '../../components/buttons'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Page } from '../../components/Page'
 import { formatDate, formatDateTime } from '../../lib/dates'
+import { Photos } from '../attachments/Photos'
 import { IssueNotFound } from './IssueNotFound'
 import { IssueUpdateForm } from './IssueUpdateForm'
 import {
@@ -66,6 +67,8 @@ export function IssuePage() {
             )}
           </dl>
         </section>
+
+        <Photos key={issue.id} vehicleId={vehicle.id} ownerType="issue" ownerId={issue.id} />
 
         <div className="flex flex-wrap gap-3">
           <Link to={`/issues/${issue.id}/edit`} className={secondaryButton}>

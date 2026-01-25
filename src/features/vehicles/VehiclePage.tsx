@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { primaryButton, secondaryButton } from '../../components/buttons'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Page } from '../../components/Page'
+import { Photos } from '../attachments/Photos'
 import { VehicleNotFound } from './VehicleNotFound'
 import { deleteVehicle, formatOdometer, FUEL_LABELS, getVehicle } from './vehicles'
 
@@ -40,6 +41,9 @@ export function VehiclePage() {
           </div>
         ))}
       </dl>
+      <div className="mt-5">
+        <Photos key={vehicle.id} vehicleId={vehicle.id} ownerType="vehicle" ownerId={vehicle.id} />
+      </div>
       <div className="mt-5 flex flex-wrap gap-3">
         <Link to={`/vehicles/${vehicle.id}/edit`} className={primaryButton}>
           Edit vehicle

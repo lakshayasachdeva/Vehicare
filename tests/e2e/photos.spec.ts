@@ -1,0 +1,95 @@
+import { expect, type Page, test } from '@playwright/test'
+import { addVehicle, chip } from './helpers'
+
+/** Draws a real PNG in the browser, so the app has something to decode and resize. */
+async function makePhoto(page: Page, name: string, width: number, height: number) {
+  const base64 = await page.evaluate(
+    ([w, h]) => {
+      const canvas = document.createElement('canvas')
+      canvas.width = w!
+      canvas.height = h!
+      const context = canvas.getContext('2d')!
+      context.fillStyle = '#3377aa'
+      context.fillRect(0, 0, w!, h!)
+      return canvas.toDataURL('image/png').split(',')[1]!
+    },
+    [width, height],
+  )
+  return { name, mimeType: 'image/png', buffer: Buffer.from(base64, 'base64') }
+}
+
+const photos = (page: Page) => page.getByRole('region', { name: 'Photos' })
+const add = async (page: Page, ...files: { name: string; mimeType: string; buffer: Buffer }[]) =>
+  photos(page).getByLabel('Add photos').setInputFiles(files)
+
+test('adds, views and deletes photos offline', async ({ page, context }) => {
+  await addVehicle(page, 'Daily')
+  await expect(page.getByText('Ready to use offline')).toBeVisible()
+  await context.setOffline(true)
+  await page.getByRole('main').getByRole('link', { name: /Daily/ }).click()
+  await expect(photos(page)).toBeVisible()
+
+  await add(
+    page,
+    await makePhoto(page, 'front.png', 3200, 1600),
+    await makePhoto(page, 'badge.png', 200, 100),
+  )
+  const thumbnails = photos(page).getByRole('listitem')
+  await expect(thumbnails).toHaveCount(2)
+  await page.reload()
+  await expect(thumbnails).toHaveCount(2)
+
+  const naturalSize = (name: string) =>
+    page.getByRole('img', { name }).evaluate(async (image: HTMLImageElement) => {
+      await image.decode()
+      return [image.naturalWidth, image.naturalHeight]
+    })
+
+  // The large photo is stored smaller; the small one is not enlarged.
+  await page.getByRole('button', { name: 'View photo front.png' }).click()
+  const viewer = page.getByRole('dialog', { name: 'Photo front.png' })
+  expect(await naturalSize('front.png')).toEqual([1600, 800])
+  await viewer.getByRole('button', { name: 'Close' }).click()
+  await page.getByRole('button', { name: 'View photo badge.png' }).click()
+  expect(await naturalSize('badge.png')).toEqual([200, 100])
+
+  const confirm = page.getByRole('dialog', { name: 'Delete this photo?' })
+  await page.getByRole('button', { name: 'Delete photo' }).click()
+  await confirm.getByRole('button', { name: 'Cancel' }).click()
+  await expect(confirm).toBeHidden()
+  await page.getByRole('button', { name: 'Delete photo' }).click()
+  await confirm.getByRole('button', { name: 'Delete photo' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(thumbnails).toHaveCount(1)
+  await page.reload()
+  await expect(thumbnails).toHaveCount(1)
+})
+
+test('explains when a file is not a photo it can read', async ({ page }) => {
+  await addVehicle(page, 'Daily')
+  await page.getByRole('main').getByRole('link', { name: /Daily/ }).click()
+  await add(page, { name: 'broken.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('nope') })
+  await expect(page.getByRole('alert')).toContainText('broken.jpg could not be added')
+  await expect(photos(page).getByRole('listitem')).toHaveCount(0)
+})
+
+test('keeps photos with the check or issue they were added to', async ({ page }) => {
+  await addVehicle(page, 'Daily')
+  await page.goto('/#/checks/new')
+  await chip(page, 'Engine', 'Good').click()
+  await page.getByRole('button', { name: 'Save check' }).click()
+  await page.getByRole('main').getByRole('listitem').getByRole('link').click()
+  await add(page, await makePhoto(page, 'engine.png', 40, 40))
+  await expect(page.getByRole('button', { name: 'View photo engine.png' })).toBeVisible()
+
+  await page.goto('/#/issues/new')
+  await page.getByLabel('What is wrong?').fill('Leak')
+  await chip(page, 'Systems affected', 'Fluids').click()
+  await chip(page, 'Severity', 'Low').click()
+  await page.getByRole('button', { name: 'Save issue' }).click()
+  await page.getByRole('main').getByRole('link', { name: /Leak/ }).click()
+  await expect(photos(page)).toBeVisible()
+  await expect(photos(page).getByRole('listitem')).toHaveCount(0)
+  await add(page, await makePhoto(page, 'puddle.png', 40, 40))
+  await expect(page.getByRole('button', { name: 'View photo puddle.png' })).toBeVisible()
+})
