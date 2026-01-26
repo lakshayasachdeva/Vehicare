@@ -22,7 +22,10 @@ export function Photos({ vehicleId, ownerType, ownerId }: AttachmentOwner) {
 
   async function add(event: ChangeEvent<HTMLInputElement>) {
     const files = [...(event.target.files ?? [])]
+    // Clear the picker, or choosing the same file again would not count as a change.
+    event.target.value = ''
     setAdding(true)
+    setProblem('')
     // One at a time, so several large photos do not fill the memory of a phone.
     for (const file of files) {
       try {

@@ -93,3 +93,35 @@ test('keeps photos with the check or issue they were added to', async ({ page })
   await add(page, await makePhoto(page, 'puddle.png', 40, 40))
   await expect(page.getByRole('button', { name: 'View photo puddle.png' })).toBeVisible()
 })
+
+test('can add the same photo again after deleting it', async ({ page }) => {
+  await addVehicle(page, 'Daily')
+  await page.getByRole('main').getByRole('link', { name: /Daily/ }).click()
+  const input = photos(page).getByLabel('Add photos')
+  const thumbnails = photos(page).getByRole('listitem')
+
+  await add(page, await makePhoto(page, 'front.png', 40, 40))
+  await expect(thumbnails).toHaveCount(1)
+  // A picker that still holds a file reports no change when that file is chosen again.
+  await expect(input).toHaveValue('')
+
+  await page.getByRole('button', { name: 'View photo front.png' }).click()
+  await page.getByRole('button', { name: 'Delete photo' }).click()
+  await page
+    .getByRole('dialog', { name: 'Delete this photo?' })
+    .getByRole('button', { name: 'Delete photo' })
+    .click()
+  await expect(thumbnails).toHaveCount(0)
+  await add(page, await makePhoto(page, 'front.png', 40, 40))
+  await expect(thumbnails).toHaveCount(1)
+})
+
+test('clears an old error when the next photo is added', async ({ page }) => {
+  await addVehicle(page, 'Daily')
+  await page.getByRole('main').getByRole('link', { name: /Daily/ }).click()
+  await add(page, { name: 'broken.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('nope') })
+  await expect(page.getByRole('alert')).toBeVisible()
+  await add(page, await makePhoto(page, 'front.png', 40, 40))
+  await expect(photos(page).getByRole('listitem')).toHaveCount(1)
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
