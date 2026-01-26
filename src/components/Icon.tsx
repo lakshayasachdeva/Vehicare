@@ -4,6 +4,7 @@ const paths = {
   issues: 'M12 4 2.5 20h19zM12 10v4.5M12 17.5v.01',
   history: 'M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.5h4.5M12 8v4.5l3 1.5',
   vehicles: 'M4 16v-4l2-6h12l2 6v4zM4 12h16M6 16v2.5M18 16v2.5M7.5 14v.01M16.5 14v.01',
+  file: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',
   settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
 }
 

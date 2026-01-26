@@ -1,15 +1,8 @@
-import { useEffect, useState } from 'react'
 import type { Attachment } from '../../db/types'
+import { useObjectUrl } from './useObjectUrl'
 
 export function PhotoThumbnail({ photo, onOpen }: { photo: Attachment; onOpen: () => void }) {
-  const [url, setUrl] = useState<string>()
-
-  useEffect(() => {
-    if (!photo.thumbnail) return
-    const created = URL.createObjectURL(photo.thumbnail)
-    setUrl(created)
-    return () => URL.revokeObjectURL(created)
-  }, [photo.thumbnail])
+  const url = useObjectUrl(photo.thumbnail)
 
   return (
     <button

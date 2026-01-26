@@ -6,7 +6,7 @@ import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Page } from '../../components/Page'
 import { VEHICLE_SYSTEMS } from '../../db/types'
 import { formatDate } from '../../lib/dates'
-import { Photos } from '../attachments/Photos'
+import { AttachmentSection } from '../attachments/AttachmentSection'
 import { CheckNotFound } from './CheckNotFound'
 import { CONDITION_LABELS, deleteCheck, getCheck, SYSTEM_LABELS } from './checks'
 import { conditionText } from './styles'
@@ -54,7 +54,7 @@ export function CheckPage() {
         </section>
       )}
       <div className="mt-5">
-        <Photos key={check.id} vehicleId={vehicle.id} ownerType="inspection" ownerId={check.id} />
+        <AttachmentSection key={check.id} vehicleId={vehicle.id} ownerType="inspection" ownerId={check.id} />
       </div>
       <div className="mt-5 flex flex-wrap gap-3">
         <Link to={`/checks/${check.id}/edit`} className={primaryButton}>
@@ -72,7 +72,7 @@ export function CheckPage() {
       {confirming && (
         <ConfirmDialog
           title={`Delete the check on ${date}?`}
-          text="Its results, notes and photos will be deleted. This cannot be undone."
+          text="Its results, notes, photos and files will be deleted. This cannot be undone."
           confirmLabel="Delete check"
           onConfirm={remove}
           onClose={() => setConfirming(false)}

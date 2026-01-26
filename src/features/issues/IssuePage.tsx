@@ -5,7 +5,7 @@ import { secondaryButton } from '../../components/buttons'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Page } from '../../components/Page'
 import { formatDate, formatDateTime } from '../../lib/dates'
-import { Photos } from '../attachments/Photos'
+import { AttachmentSection } from '../attachments/AttachmentSection'
 import { IssueNotFound } from './IssueNotFound'
 import { IssueUpdateForm } from './IssueUpdateForm'
 import {
@@ -68,7 +68,7 @@ export function IssuePage() {
           </dl>
         </section>
 
-        <Photos key={issue.id} vehicleId={vehicle.id} ownerType="issue" ownerId={issue.id} />
+        <AttachmentSection key={issue.id} vehicleId={vehicle.id} ownerType="issue" ownerId={issue.id} />
 
         <div className="flex flex-wrap gap-3">
           <Link to={`/issues/${issue.id}/edit`} className={secondaryButton}>
@@ -104,7 +104,7 @@ export function IssuePage() {
       {confirming && (
         <ConfirmDialog
           title={`Delete “${issue.title}”?`}
-          text="Its update history and photos will be deleted too. This cannot be undone."
+          text="Its update history, photos and files will be deleted too. This cannot be undone."
           confirmLabel="Delete issue"
           onConfirm={remove}
           onClose={() => setConfirming(false)}

@@ -20,7 +20,7 @@ async function makePhoto(page: Page, name: string, width: number, height: number
 
 const photos = (page: Page) => page.getByRole('region', { name: 'Photos' })
 const add = async (page: Page, ...files: { name: string; mimeType: string; buffer: Buffer }[]) =>
-  photos(page).getByLabel('Add photos').setInputFiles(files)
+  photos(page).getByLabel('Add files').setInputFiles(files)
 
 test('adds, views and deletes photos offline', async ({ page, context }) => {
   await addVehicle(page, 'Daily')
@@ -97,7 +97,7 @@ test('keeps photos with the check or issue they were added to', async ({ page })
 test('can add the same photo again after deleting it', async ({ page }) => {
   await addVehicle(page, 'Daily')
   await page.getByRole('main').getByRole('link', { name: /Daily/ }).click()
-  const input = photos(page).getByLabel('Add photos')
+  const input = photos(page).getByLabel('Add files')
   const thumbnails = photos(page).getByRole('listitem')
 
   await add(page, await makePhoto(page, 'front.png', 40, 40))

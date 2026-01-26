@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { primaryButton, secondaryButton } from '../../components/buttons'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Page } from '../../components/Page'
-import { Photos } from '../attachments/Photos'
+import { AttachmentSection } from '../attachments/AttachmentSection'
 import { VehicleNotFound } from './VehicleNotFound'
 import { deleteVehicle, formatOdometer, FUEL_LABELS, getVehicle } from './vehicles'
 
@@ -42,7 +42,12 @@ export function VehiclePage() {
         ))}
       </dl>
       <div className="mt-5">
-        <Photos key={vehicle.id} vehicleId={vehicle.id} ownerType="vehicle" ownerId={vehicle.id} />
+        <AttachmentSection
+          key={vehicle.id}
+          vehicleId={vehicle.id}
+          ownerType="vehicle"
+          ownerId={vehicle.id}
+        />
       </div>
       <div className="mt-5 flex flex-wrap gap-3">
         <Link to={`/vehicles/${vehicle.id}/edit`} className={primaryButton}>
@@ -60,7 +65,7 @@ export function VehiclePage() {
       {confirming && (
         <ConfirmDialog
           title={`Delete ${vehicle.name}?`}
-          text="Its health checks, issues, history and photos will be deleted too. This cannot be undone."
+          text="Its health checks, issues, history, photos and files will be deleted too. This cannot be undone."
           confirmLabel="Delete vehicle"
           onConfirm={remove}
           onClose={() => setConfirming(false)}
