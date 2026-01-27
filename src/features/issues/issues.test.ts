@@ -132,6 +132,7 @@ test('deleting an issue removes its history and attachments and nothing else', a
       name: 'photo.jpg',
       mimeType: 'image/jpeg',
       size: 1,
+      caption: '',
       thumbnail: null,
       createdAt: '2025-01-05T00:00:00.000Z',
     })

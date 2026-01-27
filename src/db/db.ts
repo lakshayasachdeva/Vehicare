@@ -32,6 +32,14 @@ export class AppDatabase extends Dexie {
       attachmentData: 'id',
       settings: 'key',
     })
+
+    // Adds captions. The indexes are unchanged, so only existing records need updating.
+    this.version(2).upgrade((transaction) =>
+      transaction
+        .table<Attachment>('attachments')
+        .toCollection()
+        .modify({ caption: '' }),
+    )
   }
 }
 

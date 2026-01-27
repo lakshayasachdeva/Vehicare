@@ -5,6 +5,7 @@ import type { Attachment } from '../../db/types'
 import { getAttachmentBlob } from './attachments'
 import { formatSize } from './files'
 import { useObjectUrl } from './useObjectUrl'
+import { ViewerActions } from './ViewerActions'
 
 /** Offers to open or save a PDF. Render it only while it is open. */
 export function FileViewer({
@@ -50,14 +51,7 @@ export function FileViewer({
           </a>
         </div>
       )}
-      <div className="mt-3 grid grid-cols-2 gap-3">
-        <button type="button" className={`${secondaryButton} text-danger`} onClick={onDelete}>
-          Delete file
-        </button>
-        <button type="button" className={secondaryButton} onClick={onClose}>
-          Close
-        </button>
-      </div>
+      <ViewerActions attachment={file} onDelete={onDelete} onClose={onClose} />
     </dialog>
   )
 }

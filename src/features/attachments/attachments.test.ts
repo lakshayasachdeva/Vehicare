@@ -8,6 +8,8 @@ import {
   deleteAttachment,
   getAttachmentBlob,
   listAttachments,
+  replaceAttachment,
+  setCaption,
 } from './attachments'
 
 const photo = (name: string) => ({
@@ -67,4 +69,30 @@ test('deletes both the details and the contents', async () => {
   await deleteAttachment(gone)
   expect(await db.attachments.toCollection().primaryKeys()).toEqual([kept])
   expect(await db.attachmentData.toCollection().primaryKeys()).toEqual([kept])
+})
+
+test('replacing keeps the caption and the place in the list', async () => {
+  vi.setSystemTime(new Date(2025, 0, 1))
+  const id = await addAttachment(owner, photo('blurry.jpg'))
+  await setCaption(id, 'Front bumper')
+  vi.setSystemTime(new Date(2025, 0, 2))
+  await addAttachment(owner, photo('second.jpg'))
+
+  await replaceAttachment(id, {
+    name: 'sharp.jpg',
+    blob: new Blob(['sharper'], { type: 'image/jpeg' }),
+    thumbnail: null,
+  })
+
+  const [first, second] = await listAttachments('vehicle', owner.ownerId)
+  expect(first).toMatchObject({ id, name: 'sharp.jpg', size: 7, caption: 'Front bumper' })
+  expect(second?.name).toBe('second.jpg')
+  expect(await (await getAttachmentBlob(id))?.text()).toBe('sharper')
+  expect(await db.attachmentData.count()).toBe(2)
+})
+
+test('refuses to change an attachment that was deleted', async () => {
+  await expect(setCaption('missing', 'Hello')).rejects.toThrow('no longer exists')
+  await expect(replaceAttachment('missing', photo('new.jpg'))).rejects.toThrow('no longer exists')
+  expect(await db.attachmentData.count()).toBe(0)
 })

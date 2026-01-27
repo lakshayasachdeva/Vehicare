@@ -1,3 +1,5 @@
+import type { Attachment } from '../../db/types'
+import { isPdf, type PreparedFile } from './attachments'
 import { preparePhoto } from './images'
 
 const MAX_PDF_SIZE = 10 * 1024 * 1024
@@ -6,9 +8,7 @@ const MAX_PDF_SIZE = 10 * 1024 * 1024
 export class FileProblem extends Error {}
 
 /** Turns a chosen photo or PDF into what gets stored, or throws a FileProblem. */
-export async function prepareFile(
-  file: File,
-): Promise<{ name: string; blob: Blob; thumbnail: Blob | null }> {
+export async function prepareFile(file: File): Promise<PreparedFile> {
   if (file.type.startsWith('image/')) {
     const { photo, thumbnail } = await preparePhoto(file).catch((error: unknown) => {
       console.error(error)
@@ -25,6 +25,18 @@ export async function prepareFile(
   // Copied, so the stored PDF does not depend on the original file staying where it is.
   const blob = new Blob([await file.arrayBuffer()], { type: 'application/pdf' })
   return { name: file.name, blob, thumbnail: null }
+}
+
+/** Like prepareFile, but a photo can only be replaced by a photo, and a PDF by a PDF. */
+export async function prepareReplacement(
+  attachment: Attachment,
+  file: File,
+): Promise<PreparedFile> {
+  if (isPdf(attachment) && file.type !== 'application/pdf') throw new FileProblem('Choose a PDF.')
+  if (!isPdf(attachment) && !file.type.startsWith('image/')) {
+    throw new FileProblem('Choose a photo.')
+  }
+  return prepareFile(file)
 }
 
 /** PDF readers accept the marker anywhere in the first 1024 bytes. */

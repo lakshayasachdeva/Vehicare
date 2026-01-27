@@ -125,3 +125,46 @@ test('clears an old error when the next photo is added', async ({ page }) => {
   await expect(photos(page).getByRole('listitem')).toHaveCount(1)
   await expect(page.getByRole('alert')).toHaveCount(0)
 })
+
+test('captions and replaces a photo offline', async ({ page, context }) => {
+  await addVehicle(page, 'Daily')
+  await expect(page.getByText('Ready to use offline')).toBeVisible()
+  await context.setOffline(true)
+  await page.getByRole('main').getByRole('link', { name: /Daily/ }).click()
+  await add(page, await makePhoto(page, 'blurry.png', 40, 40))
+
+  await page.getByRole('button', { name: 'View photo blurry.png' }).click()
+  await page.getByLabel('Caption').fill('  Scratch on the door  ')
+  await page.getByRole('button', { name: 'Save caption' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Caption saved.' })).toBeVisible()
+
+  // A file that is not a photo is refused, and the photo stays.
+  const replace = page.getByRole('dialog').getByLabel('Replace')
+  await replace.setInputFiles({
+    name: 'invoice.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4'),
+  })
+  await expect(page.getByRole('alert')).toContainText('invoice.pdf could not be used')
+  await replace.setInputFiles(await makePhoto(page, 'sharp.png', 90, 60))
+  await expect(page.getByRole('dialog', { name: 'Photo sharp.png' })).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+
+  await page.reload()
+  await expect(photos(page).getByRole('listitem')).toHaveCount(1)
+  await expect(photos(page)).toContainText('Scratch on the door')
+  await page.getByRole('button', { name: 'View photo Scratch on the door' }).click()
+  await expect(page.getByLabel('Caption')).toHaveValue('Scratch on the door')
+  const width = await page
+    .getByRole('img', { name: 'Scratch on the door' })
+    .evaluate(async (image: HTMLImageElement) => {
+      await image.decode()
+      return image.naturalWidth
+    })
+  expect(width).toBe(90)
+
+  await page.getByLabel('Caption').fill('')
+  await page.getByRole('button', { name: 'Save caption' }).click()
+  await page.getByRole('button', { name: 'Close' }).click()
+  await expect(page.getByRole('button', { name: 'View photo sharp.png' })).toBeVisible()
+})

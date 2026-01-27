@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { Dexie } from 'dexie'
 import { afterEach, expect, test } from 'vitest'
 import { AppDatabase } from './db'
-import type { Issue, Vehicle } from './types'
+import type { Attachment, Issue, Vehicle } from './types'
 
 const NAME = 'test-db'
 const now = '2025-01-01T00:00:00.000Z'
@@ -79,4 +79,38 @@ test('a failed transaction leaves nothing behind', async () => {
     }),
   ).rejects.toThrow('stop')
   expect(await db.vehicles.count()).toBe(0)
+})
+
+test('upgrades data from version 1 without losing anything', async () => {
+  const old = new Dexie(NAME)
+  old.version(1).stores({
+    vehicles: 'id, name',
+    inspections: 'id, vehicleId, [vehicleId+date]',
+    issues: 'id, vehicleId, [vehicleId+status], [vehicleId+reportedOn]',
+    issueUpdates: 'id, issueId, [vehicleId+createdAt]',
+    attachments: 'id, vehicleId, [ownerType+ownerId]',
+    attachmentData: 'id',
+    settings: 'key',
+  })
+  const photo: Omit<Attachment, 'caption' | 'thumbnail'> = {
+    id: 'a1',
+    vehicleId: 'v1',
+    ownerType: 'vehicle',
+    ownerId: 'v1',
+    name: 'front.jpg',
+    mimeType: 'image/jpeg',
+    size: 4,
+    createdAt: now,
+  }
+  await old.table('vehicles').add(vehicle)
+  await old.table('attachments').add({ ...photo, thumbnail: new Blob(['small']) })
+  await old.table('attachmentData').add({ id: 'a1', blob: new Blob(['full']) })
+  old.close()
+
+  db = new AppDatabase(NAME)
+  expect(await db.vehicles.get('v1')).toEqual(vehicle)
+  const upgraded = await db.attachments.where({ ownerType: 'vehicle', ownerId: 'v1' }).first()
+  expect(upgraded).toMatchObject({ ...photo, caption: '' })
+  expect(await upgraded?.thumbnail?.text()).toBe('small')
+  expect(await (await db.attachmentData.get('a1'))?.blob.text()).toBe('full')
 })

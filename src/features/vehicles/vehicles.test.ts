@@ -117,6 +117,7 @@ async function addRecordsFor(vehicleId: string) {
     name: 'photo.jpg',
     mimeType: 'image/jpeg',
     size: 1,
+    caption: '',
     thumbnail: null,
     createdAt: at,
   })

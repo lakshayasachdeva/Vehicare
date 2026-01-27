@@ -1,12 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { type ChangeEvent, useState } from 'react'
+import { useState } from 'react'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { FilePicker } from '../../components/FilePicker'
 import { Icon } from '../../components/Icon'
 import type { Attachment } from '../../db/types'
 import {
   addAttachment,
   type AttachmentOwner,
   deleteAttachment,
+  isPdf,
   listAttachments,
 } from './attachments'
 import { FileViewer } from './FileViewer'
@@ -22,13 +24,12 @@ export function AttachmentSection({ vehicleId, ownerType, ownerId }: AttachmentO
   const photos = attachments.filter((attachment) => !isPdf(attachment))
   const [adding, setAdding] = useState(false)
   const [problems, setProblems] = useState<string[]>([])
-  const [viewing, setViewing] = useState<Attachment | null>(null)
+  const [viewingId, setViewingId] = useState<string | null>(null)
   const [confirming, setConfirming] = useState(false)
+  // Looked up each time, so the viewer shows a new caption or replacement straight away.
+  const viewing = attachments.find((attachment) => attachment.id === viewingId)
 
-  async function add(event: ChangeEvent<HTMLInputElement>) {
-    const files = [...(event.target.files ?? [])]
-    // Clear the picker, or choosing the same file again would not count as a change.
-    event.target.value = ''
+  async function add(files: File[]) {
     setAdding(true)
     setProblems([])
     // One at a time, so several large photos do not fill the memory of a phone.
@@ -47,7 +48,7 @@ export function AttachmentSection({ vehicleId, ownerType, ownerId }: AttachmentO
   async function remove(attachment: Attachment) {
     await deleteAttachment(attachment.id)
     setConfirming(false)
-    setViewing(null)
+    setViewingId(null)
   }
 
   return (
@@ -57,19 +58,13 @@ export function AttachmentSection({ vehicleId, ownerType, ownerId }: AttachmentO
     >
       <div className="flex items-center justify-between gap-4">
         <h2 className="font-medium">Photos and files</h2>
-        <label
-          className={`relative flex min-h-11 items-center rounded-lg border border-line px-4 font-medium has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${adding ? 'opacity-60' : 'cursor-pointer hover:bg-canvas'}`}
-        >
-          <input
-            type="file"
-            accept="image/*,application/pdf"
-            multiple
-            disabled={adding}
-            onChange={add}
-            className="sr-only"
-          />
-          {adding ? 'Adding…' : 'Add files'}
-        </label>
+        <FilePicker
+          label={adding ? 'Adding…' : 'Add files'}
+          accept="image/*,application/pdf"
+          multiple
+          disabled={adding}
+          onChoose={(files) => void add(files)}
+        />
       </div>
       {problems.length > 0 && (
         <div role="alert" className="mt-3 grid gap-2 font-medium break-words text-danger">
@@ -82,7 +77,7 @@ export function AttachmentSection({ vehicleId, ownerType, ownerId }: AttachmentO
         <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
           {photos.map((photo) => (
             <li key={photo.id}>
-              <PhotoThumbnail photo={photo} onOpen={() => setViewing(photo)} />
+              <PhotoThumbnail photo={photo} onOpen={() => setViewingId(photo.id)} />
             </li>
           ))}
         </ul>
@@ -93,7 +88,7 @@ export function AttachmentSection({ vehicleId, ownerType, ownerId }: AttachmentO
             <li key={pdf.id}>
               <button
                 type="button"
-                onClick={() => setViewing(pdf)}
+                onClick={() => setViewingId(pdf.id)}
                 className="flex min-h-11 w-full items-center gap-3 rounded-lg border border-line px-3 py-2 text-left hover:bg-canvas"
               >
                 <Icon name="file" />
@@ -109,14 +104,14 @@ export function AttachmentSection({ vehicleId, ownerType, ownerId }: AttachmentO
         <PhotoViewer
           photo={viewing}
           onDelete={() => setConfirming(true)}
-          onClose={() => setViewing(null)}
+          onClose={() => setViewingId(null)}
         />
       )}
       {viewing && isPdf(viewing) && (
         <FileViewer
           file={viewing}
           onDelete={() => setConfirming(true)}
-          onClose={() => setViewing(null)}
+          onClose={() => setViewingId(null)}
         />
       )}
       {viewing && confirming && (
@@ -130,8 +125,4 @@ export function AttachmentSection({ vehicleId, ownerType, ownerId }: AttachmentO
       )}
     </section>
   )
-}
-
-function isPdf(attachment: Attachment): boolean {
-  return attachment.mimeType === 'application/pdf'
 }

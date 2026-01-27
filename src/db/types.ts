@@ -78,6 +78,8 @@ export interface Attachment {
   name: string
   mimeType: string
   size: number
+  /** Empty when there is none. */
+  caption: string
   thumbnail: Blob | null
   createdAt: Timestamp
 }

@@ -38,7 +38,13 @@ test('stores a PDF unchanged, offline, until it is deleted', async ({ page, cont
   expect(download.suggestedFilename()).toBe('invoice.pdf')
   expect((await readFile(await download.path())).equals(invoice.buffer)).toBe(true)
 
-  await viewer.getByRole('button', { name: 'Delete file' }).click()
+  // Replacing swaps the contents and the name.
+  await viewer.getByLabel('Replace').setInputFiles(pdf('corrected.pdf', 500_000))
+  const replaced = page.getByRole('dialog', { name: 'File corrected.pdf' })
+  await expect(replaced).toContainText('488 KB')
+  await expect(files).toHaveCount(1)
+
+  await replaced.getByRole('button', { name: 'Delete file' }).click()
   await page
     .getByRole('dialog', { name: 'Delete this file?' })
     .getByRole('button', { name: 'Delete file' })

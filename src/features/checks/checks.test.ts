@@ -128,6 +128,7 @@ test('deleting a check removes its attachments and nothing else', async () => {
       name: 'photo.jpg',
       mimeType: 'image/jpeg',
       size: 1,
+      caption: '',
       thumbnail: null,
       createdAt: '2025-01-05T00:00:00.000Z',
     })

@@ -1,8 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef } from 'react'
-import { secondaryButton } from '../../components/buttons'
 import type { Attachment } from '../../db/types'
 import { getAttachmentBlob } from './attachments'
+import { CaptionForm } from './CaptionForm'
+import { ViewerActions } from './ViewerActions'
 
 /** Shows a photo at full size. Render it only while it is open. */
 export function PhotoViewer({
@@ -39,19 +40,13 @@ export function PhotoViewer({
       {url && (
         <img
           src={url}
-          alt={photo.name}
-          className="mx-auto max-h-[calc(100dvh-10rem)] rounded-lg object-contain"
+          alt={photo.caption || photo.name}
+          className="mx-auto max-h-[calc(100dvh-15rem)] rounded-lg object-contain"
         />
       )}
       {url === null && <p className="p-5">This photo could not be found.</p>}
-      <div className="mt-3 flex justify-between gap-3">
-        <button type="button" className={`${secondaryButton} text-danger`} onClick={onDelete}>
-          Delete photo
-        </button>
-        <button type="button" className={secondaryButton} onClick={onClose}>
-          Close
-        </button>
-      </div>
+      <CaptionForm photo={photo} />
+      <ViewerActions attachment={photo} onDelete={onDelete} onClose={onClose} />
     </dialog>
   )
 }
