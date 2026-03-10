@@ -1,0 +1,70 @@
+import { expect, type Page, test } from '@playwright/test'
+import { addVehicle, chip } from './helpers'
+
+async function addCheck(
+  page: Page,
+  check: { date: string; odometer: string; brakes: string; note: string; notes: string },
+) {
+  await page.goto('/#/checks/new')
+  await page.getByLabel('Date').fill(check.date)
+  await page.getByLabel('Odometer (km)').fill(check.odometer)
+  await chip(page, 'Engine', 'Good').click()
+  await chip(page, 'Brakes', check.brakes).click()
+  await page.getByLabel('Brakes note').fill(check.note)
+  await page.getByLabel('Overall notes').fill(check.notes)
+  await page.getByRole('button', { name: 'Save check' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Health checks' })).toBeVisible()
+}
+
+test('compares two checks offline', async ({ page, context }) => {
+  await addVehicle(page, 'Daily')
+  await expect(page.getByText('Ready to use offline')).toBeVisible()
+  await context.setOffline(true)
+  await addCheck(page, {
+    date: '2025-01-01',
+    odometer: '42000',
+    brakes: 'Critical',
+    note: 'Grinding',
+    notes: 'Before the trip',
+  })
+  await expect(page.getByRole('link', { name: 'Compare checks' })).toHaveCount(0)
+  await addCheck(page, {
+    date: '2025-02-01',
+    odometer: '43500',
+    brakes: 'Needs attention',
+    note: 'Quieter now',
+    notes: 'After the trip',
+  })
+  await addCheck(page, {
+    date: '2025-03-01',
+    odometer: '44000',
+    brakes: 'Good',
+    note: 'New pads',
+    notes: 'Serviced',
+  })
+
+  await page.getByRole('link', { name: 'Compare checks' }).click()
+  const section = (name: string) => page.getByRole('region', { name })
+  const brakes = section('Systems').getByRole('listitem').filter({ hasText: 'Brakes' })
+  const engine = section('Systems').getByRole('listitem').filter({ hasText: 'Engine' })
+
+  // Starts with the latest two.
+  await expect(brakes).toContainText('Improved')
+  await expect(brakes).toContainText('Quieter now')
+  await expect(brakes).toContainText('New pads')
+  await expect(engine).toContainText('No change')
+  await expect(section('Summary')).toContainText('1 improved · 0 worse')
+  await expect(section('Summary')).toContainText('28 days')
+  await expect(section('Summary')).toContainText(/500 km/)
+  await expect(section('Overall notes')).toContainText('After the trip')
+  await expect(section('Recurring problems')).toContainText('Problem in 2 of 3 checks')
+
+  // A different choice is kept after a refresh.
+  const earlier = page.getByLabel('Earlier check')
+  const oldest = await earlier.locator('option').last().getAttribute('value')
+  await earlier.selectOption(oldest)
+  await expect(brakes).toContainText('Grinding')
+  await page.reload()
+  await expect(brakes).toContainText('Grinding')
+  await expect(section('Summary')).toContainText('59 days')
+})

@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router'
-import { primaryButton } from '../../components/buttons'
+import { primaryButton, secondaryButton } from '../../components/buttons'
 import { EmptyState } from '../../components/EmptyState'
 import { Page } from '../../components/Page'
 import { NoVehicles } from '../vehicles/NoVehicles'
@@ -32,9 +32,16 @@ export function ChecksPage() {
       )}
       {vehicle && checks.length > 0 && (
         <>
-          <Link to="/checks/new" className={`${primaryButton} mb-5`}>
-            Start a check
-          </Link>
+          <div className="mb-5 flex flex-wrap gap-3">
+            <Link to="/checks/new" className={primaryButton}>
+              Start a check
+            </Link>
+            {checks.length > 1 && (
+              <Link to="/checks/compare" className={secondaryButton}>
+                Compare checks
+              </Link>
+            )}
+          </div>
           <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
             {checks.map((check) => (
               <li key={check.id}>

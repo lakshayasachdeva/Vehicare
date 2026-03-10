@@ -3,6 +3,7 @@ import { EmptyState } from '../components/EmptyState'
 import { Page } from '../components/Page'
 import { ChecksPage } from '../features/checks/ChecksPage'
 import { CheckPage } from '../features/checks/CheckPage'
+import { CompareChecksPage } from '../features/checks/CompareChecksPage'
 import { EditCheckPage } from '../features/checks/EditCheckPage'
 import { NewCheckPage } from '../features/checks/NewCheckPage'
 import { DashboardPage } from '../features/dashboard/DashboardPage'
@@ -34,6 +35,7 @@ export const router = createHashRouter([
       { path: '/', element: <DashboardPage /> },
       { path: '/checks', element: <ChecksPage /> },
       { path: '/checks/new', element: <NewCheckPage /> },
+      { path: '/checks/compare', element: <CompareChecksPage /> },
       { path: '/checks/:checkId', element: <CheckPage /> },
       { path: '/checks/:checkId/edit', element: <EditCheckPage /> },
       { path: '/issues', element: <IssuesPage /> },
