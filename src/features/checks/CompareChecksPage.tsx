@@ -1,5 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
+import { primaryButton } from '../../components/buttons'
+import { EmptyState } from '../../components/EmptyState'
 import { Page } from '../../components/Page'
 import type { Inspection, Vehicle } from '../../db/types'
 import { NoVehicles } from '../vehicles/NoVehicles'
@@ -18,21 +20,36 @@ export function CompareChecksPage() {
     return { vehicle, checks: vehicle ? await listChecks(vehicle.id) : [] }
   })
 
+  const vehicle = data?.vehicle
+  const checks = data?.checks ?? []
+
   return (
     <Page title="Compare checks">
-      {data?.vehicle === null && <NoVehicles />}
-      {data?.vehicle && <Comparison vehicle={data.vehicle} checks={data.checks} />}
+      {vehicle === null && <NoVehicles />}
+      {vehicle && checks.length < 2 && (
+        <EmptyState
+          title="Two checks are needed"
+          text={`Record another health check for ${vehicle.name} to see what has changed.`}
+          action={
+            <Link to="/checks/new" className={primaryButton}>
+              Start a check
+            </Link>
+          }
+        />
+      )}
+      {vehicle && checks.length >= 2 && <Comparison vehicle={vehicle} checks={checks} />}
     </Page>
   )
 }
 
+/** Expects at least two checks, newest first. */
 function Comparison({ vehicle, checks }: { vehicle: Vehicle; checks: Inspection[] }) {
   // The choice lives in the URL, so it survives a refresh. It starts with the latest two.
   const [params, setParams] = useSearchParams()
-  const beforeId = params.get('from') ?? checks[1]!.id
-  const afterId = params.get('to') ?? checks[0]!.id
-  const before = checks.find((check) => check.id === beforeId)!
-  const after = checks.find((check) => check.id === afterId)!
+  const chosen = (name: string) => checks.find((check) => check.id === params.get(name))
+  // A chosen check may have been deleted since, so fall back to the newest one that is free.
+  const after = chosen('to') ?? checks.find((check) => check !== chosen('from'))!
+  const before = chosen('from') ?? checks.find((check) => check !== after)!
   const changes = compareSystems(before, after)
 
   const choose = (from: string, to: string) => setParams({ from, to }, { replace: true })
@@ -42,15 +59,15 @@ function Comparison({ vehicle, checks }: { vehicle: Vehicle; checks: Inspection[
       <div className="grid gap-4 sm:grid-cols-2">
         <CheckSelect
           label="Earlier check"
-          checks={checks.filter((check) => check.id !== afterId)}
-          value={beforeId}
-          onChange={(id) => choose(id, afterId)}
+          checks={checks.filter((check) => check.id !== after.id)}
+          value={before.id}
+          onChange={(id) => choose(id, after.id)}
         />
         <CheckSelect
           label="Later check"
-          checks={checks.filter((check) => check.id !== beforeId)}
-          value={afterId}
-          onChange={(id) => choose(beforeId, id)}
+          checks={checks.filter((check) => check.id !== before.id)}
+          value={after.id}
+          onChange={(id) => choose(before.id, id)}
         />
       </div>
       <section aria-label="Summary">

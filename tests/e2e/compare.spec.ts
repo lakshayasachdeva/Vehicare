@@ -68,3 +68,35 @@ test('compares two checks offline', async ({ page, context }) => {
   await expect(brakes).toContainText('Grinding')
   await expect(section('Summary')).toContainText('59 days')
 })
+
+const simpleCheck = (date: string, brakes: string) => ({
+  date,
+  odometer: '42000',
+  brakes,
+  note: '',
+  notes: '',
+})
+
+test('asks for another check when there are not two to compare', async ({ page }) => {
+  await addVehicle(page, 'Daily')
+  await page.goto('/#/checks/compare')
+  await expect(page.getByText('Two checks are needed')).toBeVisible()
+  await addCheck(page, simpleCheck('2025-01-01', 'Good'))
+  await page.goto('/#/checks/compare')
+  await expect(page.getByText('Two checks are needed')).toBeVisible()
+  await page.getByRole('link', { name: 'Start a check' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'New health check' })).toBeVisible()
+})
+
+test('still compares when a chosen check has been deleted', async ({ page }) => {
+  await addVehicle(page, 'Daily')
+  await addCheck(page, simpleCheck('2025-01-01', 'Critical'))
+  await addCheck(page, simpleCheck('2025-02-01', 'Good'))
+  const systems = page.getByRole('region', { name: 'Systems' })
+  for (const query of ['from=gone', 'to=gone', 'from=gone&to=gone']) {
+    await page.goto(`/#/checks/compare?${query}`)
+    await expect(systems.getByRole('listitem').filter({ hasText: 'Brakes' })).toContainText(
+      'Improved',
+    )
+  }
+})
