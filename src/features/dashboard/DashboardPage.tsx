@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Page } from '../../components/Page'
+import { BackupReminder } from '../backup/BackupReminder'
 import { CheckLink } from '../checks/CheckLink'
 import { listChecks } from '../checks/checks'
 import { listHistory } from '../history/history'
@@ -45,6 +46,7 @@ export function DashboardPage() {
         <div className={card}>
           <VehicleLink vehicle={vehicle} />
         </div>
+        <BackupReminder />
 
         <Section title="Latest check" link={{ to: '/checks/new', label: 'Start a check' }}>
           {latestCheck ? (
