@@ -18,7 +18,7 @@ const isId: Check = (value) => typeof value === 'string' && value !== ''
 const isNumber: Check = (value) => typeof value === 'number' && value >= 0
 const isDate: Check = (value) =>
   typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value) && !Number.isNaN(Date.parse(value))
-const isTimestamp: Check = (value) =>
+export const isTimestamp: Check = (value) =>
   typeof value === 'string' && !Number.isNaN(Date.parse(value))
 const isBoolean: Check = (value) => typeof value === 'boolean'
 const orNull = (check: Check): Check => (value) => value === null || check(value)

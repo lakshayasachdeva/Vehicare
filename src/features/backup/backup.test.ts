@@ -138,6 +138,8 @@ test.each<[string, (file: any, entries: Unzipped) => void, string]>([
   ['from another app', (file) => (file.app = 'other'), 'not an AutomotivePulse'],
   ['in a newer format', (file) => (file.formatVersion = 99), 'newer version'],
   ['from a newer database', (file) => (file.schemaVersion = 99), 'newer version'],
+  ['without its date', (file) => delete file.createdAt, 'date is missing'],
+  ['with an unreadable date', (file) => (file.createdAt = 'soon'), 'date is missing'],
   ['without its data', (file) => delete file.data, 'incomplete'],
   ['with a missing table', (file) => delete file.data.issues, 'incomplete'],
   ['with a missing field', (file) => delete file.data.vehicles[0].name, 'incomplete'],

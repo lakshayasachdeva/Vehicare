@@ -2,7 +2,7 @@ import { strFromU8, type Unzipped, unzipSync } from 'fflate'
 import { db } from '../../db/db'
 import type { Attachment, AttachmentData } from '../../db/types'
 import { type BackupFile, contentsPath, FORMAT_VERSION, thumbnailPath } from './format'
-import { isBackupData } from './validate'
+import { isBackupData, isTimestamp } from './validate'
 
 /** A reason a file cannot be restored. The message is shown to the user. */
 export class BackupProblem extends Error {}
@@ -33,6 +33,9 @@ export async function readBackup(source: Blob): Promise<ReadyBackup> {
     throw new BackupProblem(
       'This backup was made by a newer version of the app. Update the app, then try again.',
     )
+  }
+  if (!isTimestamp(file.createdAt)) {
+    throw new BackupProblem('This backup is damaged. Its date is missing or cannot be read.')
   }
   if (!isBackupData(file.data)) {
     throw new BackupProblem('This backup is damaged. Some of its records are incomplete.')
