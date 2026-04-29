@@ -96,3 +96,18 @@ test('reminds after 30 days without a backup, until one is made', async ({ page 
   await expect(page.getByRole('region', { name: 'Issues' })).toBeVisible()
   await expect(reminder).toHaveCount(0)
 })
+
+test('previews and restores a backup without vehicles', async ({ page }) => {
+  const backup = await downloadBackup(page)
+  await addVehicle(page, 'Daily')
+  await page.goto('/#/settings')
+  await page.getByLabel('Choose backup file').setInputFiles(backup)
+  const restore = page.getByRole('region', { name: 'Restore' })
+  await expect(restore.getByRole('definition').nth(1)).toHaveText('None')
+
+  await restore.getByRole('button', { name: 'Restore this backup' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Replace everything' }).click()
+  await expect(restore.getByText('Your backup has been restored.')).toBeVisible()
+  await page.goto('/#/vehicles')
+  await expect(page.getByText('No vehicles yet')).toBeVisible()
+})

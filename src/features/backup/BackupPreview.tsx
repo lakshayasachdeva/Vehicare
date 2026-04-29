@@ -6,7 +6,8 @@ const madeOn = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeSty
 export function BackupPreview({ file }: { file: BackupFile }) {
   const { vehicles, inspections, issues, attachments } = file.data
   const [first, ...others] = vehicles
-  const names = others.length > 0 ? `${first!.name} and ${others.length} more` : first!.name
+  let names = first?.name ?? 'None'
+  if (others.length > 0) names += ` and ${others.length} more`
 
   return (
     <dl className="mt-4 divide-y divide-line rounded-lg border border-line px-4">
