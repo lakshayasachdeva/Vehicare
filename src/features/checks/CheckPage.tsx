@@ -49,7 +49,7 @@ export function CheckPage() {
       </ul>
       {check.notes && (
         <section className="mt-5 max-w-2xl rounded-xl border border-line bg-surface px-5 py-4">
-          <h2 className="font-medium">Overall notes</h2>
+          <h2 className="text-lg font-semibold">Overall notes</h2>
           <p className="mt-1 break-words whitespace-pre-line text-muted">{check.notes}</p>
         </section>
       )}

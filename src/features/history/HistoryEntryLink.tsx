@@ -12,7 +12,7 @@ export function HistoryEntryLink({ entry, vehicle }: { entry: HistoryEntry; vehi
   return (
     <Link
       to={isCheck ? `/checks/${entry.check.id}` : `/issues/${entry.issue.id}`}
-      className="flex gap-4 px-5 py-4 hover:bg-canvas"
+      className="flex gap-3 py-4 pr-3 pl-5 hover:bg-canvas active:bg-canvas"
     >
       <span className="text-muted">
         <Icon name={isCheck ? 'checks' : 'issues'} />
@@ -20,6 +20,9 @@ export function HistoryEntryLink({ entry, vehicle }: { entry: HistoryEntry; vehi
       <div className="min-w-0 flex-1">
         <Details entry={entry} vehicle={vehicle} />
       </div>
+      <span className="self-center text-muted">
+        <Icon name="chevron" />
+      </span>
     </Link>
   )
 }

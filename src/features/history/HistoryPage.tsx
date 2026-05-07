@@ -50,9 +50,9 @@ export function HistoryPage() {
       )}
       {vehicle && entries.length > 0 && (
         <>
-          <h2 className="mb-2 font-medium">Health overview</h2>
+          <h2 className="mb-2 text-lg font-semibold">Health overview</h2>
           <HealthOverview systems={data.overview ?? []} />
-          <h2 className="mt-7 font-medium">Timeline</h2>
+          <h2 className="mt-7 text-lg font-semibold">Timeline</h2>
           <FilterChips
             legend="Show in history"
             options={filters}

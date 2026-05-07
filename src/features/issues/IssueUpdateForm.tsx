@@ -39,7 +39,7 @@ export function IssueUpdateForm({ issue }: { issue: Issue }) {
       autoComplete="off"
       className="grid gap-4 rounded-xl border border-line bg-surface p-5"
     >
-      <h2 className="font-medium">Add an update</h2>
+      <h2 className="text-lg font-semibold">Add an update</h2>
       <fieldset>
         <legend className="mb-1.5 text-sm font-medium">Status</legend>
         <div className="flex flex-wrap gap-2">

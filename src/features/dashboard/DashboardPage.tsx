@@ -96,7 +96,7 @@ function Section({
   return (
     <section aria-label={title}>
       <div className="mb-1 flex items-center justify-between gap-4">
-        <h2 className="font-medium">{title}</h2>
+        <h2 className="text-lg font-semibold">{title}</h2>
         <Link
           to={link.to}
           className="flex min-h-11 items-center text-sm font-medium text-accent hover:underline"

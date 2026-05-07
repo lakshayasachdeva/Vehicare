@@ -4,8 +4,10 @@ import { RouterProvider } from 'react-router/dom'
 import { router } from './app/router'
 import { EmptyState } from './components/EmptyState'
 import { db } from './db/db'
+import { colorStatusBar } from './features/settings/theme'
 import './index.css'
 
+colorStatusBar()
 const root = createRoot(document.getElementById('root')!)
 
 // Open the database first, so a storage failure is explained instead of

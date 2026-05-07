@@ -45,7 +45,7 @@ export function RestoreSection() {
       aria-labelledby="restore-heading"
       className="rounded-xl border border-line bg-surface p-5"
     >
-      <h2 id="restore-heading" className="font-medium">
+      <h2 id="restore-heading" className="text-lg font-semibold">
         Restore
       </h2>
       <p className="mt-1 mb-4 max-w-prose text-muted">

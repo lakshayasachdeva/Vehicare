@@ -57,7 +57,7 @@ export function AttachmentSection({ vehicleId, ownerType, ownerId }: AttachmentO
       className="max-w-2xl rounded-xl border border-line bg-surface px-5 py-4"
     >
       <div className="flex items-center justify-between gap-4">
-        <h2 className="font-medium">Photos and files</h2>
+        <h2 className="text-lg font-semibold">Photos and files</h2>
         <FilePicker
           label={adding ? 'Adding…' : 'Add files'}
           accept="image/*,application/pdf"

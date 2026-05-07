@@ -86,7 +86,7 @@ export function IssuePage() {
         <IssueUpdateForm key={updates.length} issue={issue} />
 
         <section>
-          <h2 className="mb-3 font-medium">Update history</h2>
+          <h2 className="mb-3 text-lg font-semibold">Update history</h2>
           <ol className="divide-y divide-line rounded-xl border border-line bg-surface px-5">
             {updates.map((update) => (
               <li key={update.id} className="py-3.5">

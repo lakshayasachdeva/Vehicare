@@ -21,7 +21,7 @@ export function Chip({
 }) {
   return (
     <label
-      className={`relative flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-line px-3 text-center text-sm text-muted has-checked:font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${chipColors[color]}`}
+      className={`relative flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface px-3 text-center text-sm text-muted has-checked:font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${chipColors[color]}`}
     >
       <input {...input} className="sr-only" />
       {label}

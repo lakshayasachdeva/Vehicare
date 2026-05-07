@@ -2,33 +2,26 @@
 
 :root {
   color-scheme: light dark;
-  --canvas: #f4f6f8;
-  --surface: #ffffff;
-  --line: #d8dee4;
-  --ink: #14202b;
-  --muted: #52616e;
-  --accent: #0b6a94;
-  --on-accent: #ffffff;
-  --good: #1b6e3a;
-  --warning: #855400;
-  --danger: #b3261e;
-  --on-danger: #ffffff;
+  --canvas: light-dark(#f4f6f8, #0e161d);
+  --surface: light-dark(#ffffff, #17222c);
+  --line: light-dark(#d8dee4, #2b3945);
+  --ink: light-dark(#14202b, #e8eef3);
+  --muted: light-dark(#52616e, #9fb0bd);
+  --accent: light-dark(#0b6a94, #5cc8f2);
+  --on-accent: light-dark(#ffffff, #0e161d);
+  --good: light-dark(#1b6e3a, #7fdc9c);
+  --warning: light-dark(#855400, #f3c169);
+  --danger: light-dark(#b3261e, #ff9c94);
+  --on-danger: light-dark(#ffffff, #0e161d);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --canvas: #0e161d;
-    --surface: #17222c;
-    --line: #2b3945;
-    --ink: #e8eef3;
-    --muted: #9fb0bd;
-    --accent: #5cc8f2;
-    --on-accent: #0e161d;
-    --good: #7fdc9c;
-    --warning: #f3c169;
-    --danger: #ff9c94;
-    --on-danger: #0e161d;
-  }
+/* Set from the theme setting. Without it, the device decides. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -55,4 +48,14 @@
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
+}
+
+/* Outside the layers, so the room for the arrow wins over an input's own padding. */
+select {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23748593' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.625rem center;
+  background-size: 1.25rem;
 }

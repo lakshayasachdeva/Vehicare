@@ -71,19 +71,19 @@ function Comparison({ vehicle, checks }: { vehicle: Vehicle; checks: Inspection[
         />
       </div>
       <section aria-label="Summary">
-        <h2 className="mb-2 font-medium">Summary</h2>
+        <h2 className="mb-2 text-lg font-semibold">Summary</h2>
         <ComparisonSummary before={before} after={after} changes={changes} vehicle={vehicle} />
       </section>
       <section aria-label="Systems">
-        <h2 className="mb-2 font-medium">Systems</h2>
+        <h2 className="mb-2 text-lg font-semibold">Systems</h2>
         <SystemComparison changes={changes} />
       </section>
       <section aria-label="Overall notes">
-        <h2 className="mb-2 font-medium">Overall notes</h2>
+        <h2 className="mb-2 text-lg font-semibold">Overall notes</h2>
         <NotesComparison before={before} after={after} />
       </section>
       <section aria-label="Recurring problems">
-        <h2 className="font-medium">Recurring problems</h2>
+        <h2 className="text-lg font-semibold">Recurring problems</h2>
         <p className="mb-2 text-sm text-muted">From all {checks.length} checks of {vehicle.name}.</p>
         <RecurringProblems problems={recurringProblems(checks)} />
       </section>

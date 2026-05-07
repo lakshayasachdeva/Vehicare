@@ -1,11 +1,13 @@
 import { Page } from '../../components/Page'
 import { BackupSection } from '../backup/BackupSection'
 import { RestoreSection } from '../backup/RestoreSection'
+import { ThemeSection } from './ThemeSection'
 
 export function SettingsPage() {
   return (
     <Page title="Settings">
       <div className="grid max-w-2xl gap-5">
+        <ThemeSection />
         <BackupSection />
         <RestoreSection />
         <dl className="divide-y divide-line rounded-xl border border-line bg-surface px-5">

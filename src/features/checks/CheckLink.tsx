@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { Icon } from '../../components/Icon'
 import type { Inspection, Vehicle } from '../../db/types'
 import { formatDate } from '../../lib/dates'
 import { summariseResults } from './checks'
@@ -8,15 +9,18 @@ export function CheckLink({ check, vehicle }: { check: Inspection; vehicle: Vehi
   return (
     <Link
       to={`/checks/${check.id}`}
-      className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-5 py-4 hover:bg-canvas"
+      className="flex gap-3 py-4 pr-3 pl-5 hover:bg-canvas active:bg-canvas"
     >
-      <div>
+      <div className="min-w-0 flex-1">
         <p className="font-medium">{formatDate(check.date)}</p>
         <p className="text-sm text-muted">{summariseResults(check.results)}</p>
+        <p className="text-sm text-muted tabular-nums">
+          {check.odometer.toLocaleString()} {vehicle.odometerUnit}
+        </p>
       </div>
-      <p className="tabular-nums">
-        {check.odometer.toLocaleString()} {vehicle.odometerUnit}
-      </p>
+      <span className="self-center text-muted">
+        <Icon name="chevron" />
+      </span>
     </Link>
   )
 }
