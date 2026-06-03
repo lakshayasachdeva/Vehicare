@@ -25,7 +25,7 @@ try {
     <main className="mx-auto max-w-xl p-4 pt-16">
       <EmptyState
         title="Your data could not be opened"
-        text="AutomotivePulse needs browser storage. Close its other tabs, leave private browsing and reload. Avoid clearing site data, because that deletes your records."
+        text="VehiCare needs browser storage. Close its other tabs, leave private browsing and reload. Avoid clearing site data, because that deletes your records."
       />
     </main>,
   )

@@ -17,6 +17,7 @@ export interface BackupData {
 
 /** The contents of data.json. */
 export interface BackupFile {
+  /** The app's first name, kept so that older backups can still be restored. */
   app: 'automotivepulse'
   formatVersion: number
   schemaVersion: number

@@ -18,12 +18,13 @@ export function AppShell() {
     <div className="flex min-h-dvh flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0 md:pl-56">
       <header className="sticky top-0 z-10 border-b border-line bg-surface pt-[env(safe-area-inset-top)]">
         <div className="group mx-auto flex h-14 max-w-4xl items-center gap-1 px-4">
-          {/* On phones the switcher takes the place of the app name. */}
+          {/* On phones the switcher takes the place of the app name, leaving the logo. */}
           <Link
             to="/"
-            className="mr-auto font-semibold tracking-tight max-sm:group-has-[select]:hidden"
+            className="mr-auto flex min-h-11 shrink-0 items-center gap-2.5 font-semibold tracking-tight max-sm:group-has-[select]:mr-2"
           >
-            AutomotivePulse
+            <img src={`${import.meta.env.BASE_URL}icons/icon.svg`} alt="" className="size-8" />
+            <span className="max-sm:group-has-[select]:sr-only">VehiCare</span>
           </Link>
           <VehicleSwitcher />
           <NavLink to="/vehicles" className={headerLink}>

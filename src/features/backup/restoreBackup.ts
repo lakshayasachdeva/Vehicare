@@ -23,11 +23,11 @@ export async function readBackup(source: Blob): Promise<ReadyBackup> {
     file = JSON.parse(strFromU8(entries['data.json']!))
   } catch (error) {
     console.error(error)
-    throw new BackupProblem('This is not an AutomotivePulse backup, or it is damaged.')
+    throw new BackupProblem('This is not a VehiCare backup, or it is damaged.')
   }
 
   if (file?.app !== 'automotivepulse') {
-    throw new BackupProblem('This is not an AutomotivePulse backup.')
+    throw new BackupProblem('This is not a VehiCare backup.')
   }
   if (file.formatVersion > FORMAT_VERSION || file.schemaVersion > db.verno) {
     throw new BackupProblem(

@@ -39,8 +39,8 @@ export default defineConfig({
       registerType: 'prompt',
       manifest: {
         id: './',
-        name: 'AutomotivePulse',
-        short_name: 'AutoPulse',
+        name: 'VehiCare',
+        short_name: 'VehiCare',
         description: 'A private, offline health journal for your vehicles.',
         start_url: './',
         scope: './',

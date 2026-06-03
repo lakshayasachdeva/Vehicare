@@ -1,4 +1,4 @@
-# AutomotivePulse
+# VehiCare
 
 A personal, offline-first health journal for your vehicles. All data stays in your browser: no account, no server, no tracking.
 

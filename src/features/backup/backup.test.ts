@@ -134,8 +134,8 @@ test('keeps the current data when a restore fails part-way', async () => {
 })
 
 test.each<[string, (file: any, entries: Unzipped) => void, string]>([
-  ['without data.json', (_, entries) => delete entries['data.json'], 'not an AutomotivePulse'],
-  ['from another app', (file) => (file.app = 'other'), 'not an AutomotivePulse'],
+  ['without data.json', (_, entries) => delete entries['data.json'], 'not a VehiCare'],
+  ['from another app', (file) => (file.app = 'other'), 'not a VehiCare'],
   ['in a newer format', (file) => (file.formatVersion = 99), 'newer version'],
   ['from a newer database', (file) => (file.schemaVersion = 99), 'newer version'],
   ['without its date', (file) => delete file.createdAt, 'date is missing'],
@@ -165,8 +165,8 @@ test.each<[string, (file: any, entries: Unzipped) => void, string]>([
 })
 
 test('refuses a file that is not a zip', async () => {
-  await expect(readBackup(new Blob(['hello']))).rejects.toThrow('not an AutomotivePulse')
-  await expect(readBackup(new Blob([]))).rejects.toThrow('not an AutomotivePulse')
+  await expect(readBackup(new Blob(['hello']))).rejects.toThrow('not a VehiCare')
+  await expect(readBackup(new Blob([]))).rejects.toThrow('not a VehiCare')
 })
 
 test('remembers when the last backup was made', async () => {

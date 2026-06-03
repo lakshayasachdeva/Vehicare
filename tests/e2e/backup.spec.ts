@@ -8,7 +8,7 @@ async function downloadBackup(page: Page) {
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Download backup' }).click(),
   ])
-  expect(download.suggestedFilename()).toMatch(/^automotivepulse-\d{4}-\d\d-\d\d\.zip$/)
+  expect(download.suggestedFilename()).toMatch(/^vehicare-\d{4}-\d\d-\d\d\.zip$/)
   return {
     name: download.suggestedFilename(),
     mimeType: 'application/zip',
@@ -75,7 +75,7 @@ test('refuses a file that is not a backup and changes nothing', async ({ page })
     mimeType: 'application/zip',
     buffer: Buffer.from('not a zip'),
   })
-  await expect(page.getByRole('alert')).toContainText('not an AutomotivePulse backup')
+  await expect(page.getByRole('alert')).toContainText('not a VehiCare backup')
   await expect(page.getByRole('button', { name: 'Restore this backup' })).toHaveCount(0)
   await expect(page.getByLabel('Selected vehicle').locator('option')).toHaveText(['Daily'])
 })

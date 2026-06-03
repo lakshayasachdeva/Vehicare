@@ -18,6 +18,7 @@ export class AppDatabase extends Dexie {
   attachmentData!: Table<AttachmentData, string>
   settings!: Table<Setting, Setting['key']>
 
+  // The app's first name. Renaming the database would leave everyone's records behind.
   constructor(name = 'automotivepulse') {
     super(name)
 
