@@ -6,6 +6,7 @@ import type { Inspection } from '../../db/types'
 import { addAttachment, setCaption } from '../attachments/attachments'
 import { addCheck } from '../checks/checks'
 import { addIssueUpdate, reportIssue } from '../issues/issues'
+import { addReminder } from '../reminders/reminders'
 import { addVehicle, listVehicles } from '../vehicles/vehicles'
 import { createBackup, recordBackup } from './createBackup'
 import { getLastBackup, isBackupDue } from './reminder'
@@ -47,6 +48,13 @@ async function fillDatabase() {
     reportedOn: '2025-01-05',
   })
   await addIssueUpdate(issueId, { status: 'resolved', note: 'New pads' })
+  await addReminder(vehicleId, {
+    title: 'Service',
+    dueOn: '2025-07-05',
+    dueOdometer: 50000,
+    repeatMonths: 6,
+    repeatDistance: null,
+  })
   const photoId = await addAttachment(
     { vehicleId, ownerType: 'inspection', ownerId: checkId },
     {
@@ -76,6 +84,7 @@ async function snapshot() {
     inspections: await db.inspections.toArray(),
     issues: await db.issues.toArray(),
     issueUpdates: await db.issueUpdates.toArray(),
+    reminders: await db.reminders.toArray(),
     attachments: await Promise.all(
       (await db.attachments.toArray()).map(async (entry) => ({
         ...entry,
@@ -121,6 +130,17 @@ test('a restored backup matches the original exactly', async () => {
   expect(original.attachments).toHaveLength(2)
 })
 
+test('restores a backup made before the app had reminders', async () => {
+  await fillDatabase()
+  const original = await snapshot()
+  const backup = await tamper(await createBackup(), (file) => {
+    file.schemaVersion = 2
+    delete file.data.reminders
+  })
+  await restoreBackup(await readBackup(backup))
+  expect(await snapshot()).toEqual({ ...original, reminders: [] })
+})
+
 test('keeps the current data when a restore fails part-way', async () => {
   await fillDatabase()
   const backup = await readBackup(await createBackup())
@@ -148,6 +168,7 @@ test.each<[string, (file: any, entries: Unzipped) => void, string]>([
   ['with a missing result', (file) => delete file.data.inspections[0].results.tyres, 'incomplete'],
   ['with a repeated id', (file) => file.data.issues.push(file.data.issues[0]), 'incomplete'],
   ['with a stray check', (file) => (file.data.inspections[0].vehicleId = 'gone'), 'incomplete'],
+  ['with a stray reminder', (file) => (file.data.reminders[0].vehicleId = 'gone'), 'incomplete'],
   ['with a stray photo', (file) => (file.data.attachments[0].ownerId = 'gone'), 'incomplete'],
   [
     'with a missing photo',

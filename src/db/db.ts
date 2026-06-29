@@ -5,6 +5,7 @@ import type {
   Inspection,
   Issue,
   IssueUpdate,
+  Reminder,
   Setting,
   Vehicle,
 } from './types'
@@ -16,6 +17,7 @@ export class AppDatabase extends Dexie {
   issueUpdates!: Table<IssueUpdate, string>
   attachments!: Table<Attachment, string>
   attachmentData!: Table<AttachmentData, string>
+  reminders!: Table<Reminder, string>
   settings!: Table<Setting, Setting['key']>
 
   // The app's first name. Renaming the database would leave everyone's records behind.
@@ -41,6 +43,9 @@ export class AppDatabase extends Dexie {
         .toCollection()
         .modify({ caption: '' }),
     )
+
+    // Adds reminders. Existing tables carry over as they are.
+    this.version(3).stores({ reminders: 'id, vehicleId' })
   }
 }
 

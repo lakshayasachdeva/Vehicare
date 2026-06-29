@@ -87,6 +87,17 @@ const tables: Record<Exclude<keyof BackupData, 'selectedVehicleId'>, Check> = {
     fromStatus: orNull(isKeyOf(statuses)),
     toStatus: isKeyOf(statuses),
   }),
+  reminders: matches({
+    id: isId,
+    vehicleId: isId,
+    title: isText,
+    dueOn: orNull(isDate),
+    dueOdometer: orNull(isNumber),
+    repeatMonths: orNull(isNumber),
+    repeatDistance: orNull(isNumber),
+    doneOn: orNull(isDate),
+    ...stamps,
+  }),
   attachments: matches({
     id: isId,
     vehicleId: isId,
@@ -117,9 +128,13 @@ export function isBackupData(value: unknown): value is BackupData {
     issue: new Set(data.issues.map(({ id }) => id)),
   }
   return (
-    [...data.inspections, ...data.issues, ...data.issueUpdates, ...data.attachments].every(
-      ({ vehicleId }) => ids.vehicle.has(vehicleId),
-    ) &&
+    [
+      ...data.inspections,
+      ...data.issues,
+      ...data.issueUpdates,
+      ...data.reminders,
+      ...data.attachments,
+    ].every(({ vehicleId }) => ids.vehicle.has(vehicleId)) &&
     data.issueUpdates.every(({ issueId }) => ids.issue.has(issueId)) &&
     data.attachments.every(({ ownerType, ownerId }) => ids[ownerType].has(ownerId)) &&
     (data.selectedVehicleId === null || ids.vehicle.has(data.selectedVehicleId))

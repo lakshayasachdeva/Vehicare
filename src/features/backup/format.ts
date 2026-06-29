@@ -1,4 +1,4 @@
-import type { Attachment, Inspection, Issue, IssueUpdate, Vehicle } from '../../db/types'
+import type { Attachment, Inspection, Issue, IssueUpdate, Reminder, Vehicle } from '../../db/types'
 
 /** Raise this when the layout of the file changes, not when the database does. */
 export const FORMAT_VERSION = 1
@@ -11,6 +11,7 @@ export interface BackupData {
   inspections: Inspection[]
   issues: Issue[]
   issueUpdates: IssueUpdate[]
+  reminders: Reminder[]
   attachments: AttachmentRecord[]
   selectedVehicleId: string | null
 }

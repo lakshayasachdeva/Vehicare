@@ -90,6 +90,19 @@ export interface AttachmentData {
   blob: Blob
 }
 
+/** Something due on a date, at an odometer reading, or whichever comes first. */
+export interface Reminder extends BaseRecord {
+  vehicleId: string
+  title: string
+  dueOn: LocalDate | null
+  /** In the vehicle's unit, like the other odometer readings. */
+  dueOdometer: number | null
+  repeatMonths: number | null
+  repeatDistance: number | null
+  /** Set only on finished reminders. One that repeats moves to its next date instead. */
+  doneOn: LocalDate | null
+}
+
 export type Setting =
   | { key: 'selectedVehicleId'; value: string }
   | { key: 'lastBackupAt'; value: Timestamp }

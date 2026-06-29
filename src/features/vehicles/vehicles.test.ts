@@ -121,6 +121,18 @@ async function addRecordsFor(vehicleId: string) {
     thumbnail: null,
     createdAt: at,
   })
+  await db.reminders.add({
+    id: `reminder-${vehicleId}`,
+    vehicleId,
+    title: 'Service',
+    dueOn: '2025-06-01',
+    dueOdometer: null,
+    repeatMonths: null,
+    repeatDistance: null,
+    doneOn: null,
+    createdAt: at,
+    updatedAt: at,
+  })
   await db.attachmentData.add({ id: `file-${vehicleId}`, blob: new Blob(['x']) })
 }
 
@@ -135,6 +147,7 @@ test('deleting a vehicle removes all its records and no one else\'s', async () =
   expect(await db.vehicles.toCollection().primaryKeys()).toEqual([kept])
   expect(await db.inspections.toCollection().primaryKeys()).toEqual([`check-${kept}`])
   expect(await db.issues.toCollection().primaryKeys()).toEqual([`issue-${kept}`])
+  expect(await db.reminders.toCollection().primaryKeys()).toEqual([`reminder-${kept}`])
   expect(await db.issueUpdates.toCollection().primaryKeys()).toEqual([`update-${kept}`])
   expect(await db.attachments.toCollection().primaryKeys()).toEqual([`file-${kept}`])
   expect(await db.attachmentData.toCollection().primaryKeys()).toEqual([`file-${kept}`])

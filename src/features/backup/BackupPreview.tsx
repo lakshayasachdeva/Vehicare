@@ -4,7 +4,7 @@ const madeOn = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeSty
 
 /** What a chosen backup contains, shown before anything is replaced. */
 export function BackupPreview({ file }: { file: BackupFile }) {
-  const { vehicles, inspections, issues, attachments } = file.data
+  const { vehicles, inspections, issues, reminders, attachments } = file.data
   const [first, ...others] = vehicles
   let names = first?.name ?? 'None'
   if (others.length > 0) names += ` and ${others.length} more`
@@ -16,6 +16,7 @@ export function BackupPreview({ file }: { file: BackupFile }) {
         ['Vehicles', names],
         ['Health checks', inspections.length],
         ['Issues', issues.length],
+        ['Reminders', reminders.length],
         ['Photos and files', attachments.length],
       ].map(([label, value]) => (
         <div key={label} className="flex justify-between gap-6 py-2.5">

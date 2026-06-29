@@ -114,3 +114,20 @@ test('upgrades data from version 1 without losing anything', async () => {
   expect(await upgraded?.thumbnail?.text()).toBe('small')
   expect(await (await db.attachmentData.get('a1'))?.blob.text()).toBe('full')
 })
+
+test('upgrades from version 2, keeping captions and adding room for reminders', async () => {
+  const old = new Dexie(NAME)
+  old.version(2).stores({
+    vehicles: 'id, name',
+    attachments: 'id, vehicleId, [ownerType+ownerId]',
+    settings: 'key',
+  })
+  await old.table('vehicles').add(vehicle)
+  await old.table('attachments').add({ id: 'a1', vehicleId: 'v1', caption: 'Front' })
+  old.close()
+
+  db = new AppDatabase(NAME)
+  expect(await db.vehicles.get('v1')).toEqual(vehicle)
+  expect((await db.attachments.get('a1'))?.caption).toBe('Front')
+  expect(await db.reminders.where({ vehicleId: 'v1' }).count()).toBe(0)
+})

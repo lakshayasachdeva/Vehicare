@@ -7,6 +7,7 @@ export function VehicleSwitcher() {
   const openVehicleId = useMatch('/vehicles/:vehicleId')?.params.vehicleId
   const openCheckId = useMatch('/checks/:checkId/*')?.params.checkId
   const openIssueId = useMatch('/issues/:issueId/*')?.params.issueId
+  const openReminderId = useMatch('/reminders/:reminderId')?.params.reminderId
   const data = useLiveQuery(async () => ({
     vehicles: await listVehicles(),
     selected: await getSelectedVehicle(),
@@ -21,6 +22,7 @@ export function VehicleSwitcher() {
     // Saved records belong to one vehicle, so go to the new vehicle's list.
     if (openCheckId && openCheckId !== 'new') await navigate('/checks')
     if (openIssueId && openIssueId !== 'new') await navigate('/issues')
+    if (openReminderId && openReminderId !== 'new') await navigate('/reminders')
   }
 
   return (

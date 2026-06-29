@@ -12,6 +12,9 @@ import { EditIssuePage } from '../features/issues/EditIssuePage'
 import { IssuePage } from '../features/issues/IssuePage'
 import { IssuesPage } from '../features/issues/IssuesPage'
 import { NewIssuePage } from '../features/issues/NewIssuePage'
+import { NewReminderPage } from '../features/reminders/NewReminderPage'
+import { ReminderPage } from '../features/reminders/ReminderPage'
+import { RemindersPage } from '../features/reminders/RemindersPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { EditVehiclePage } from '../features/vehicles/EditVehiclePage'
 import { NewVehiclePage } from '../features/vehicles/NewVehiclePage'
@@ -42,6 +45,9 @@ export const router = createHashRouter([
       { path: '/issues/new', element: <NewIssuePage /> },
       { path: '/issues/:issueId', element: <IssuePage /> },
       { path: '/issues/:issueId/edit', element: <EditIssuePage /> },
+      { path: '/reminders', element: <RemindersPage /> },
+      { path: '/reminders/new', element: <NewReminderPage /> },
+      { path: '/reminders/:reminderId', element: <ReminderPage /> },
       { path: '/history', element: <HistoryPage /> },
       { path: '/vehicles', element: <VehiclesPage /> },
       { path: '/vehicles/new', element: <NewVehiclePage /> },

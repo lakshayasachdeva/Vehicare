@@ -88,7 +88,7 @@ export function RestoreSection() {
       {backup && confirming && (
         <ConfirmDialog
           title="Replace everything in the app?"
-          text="All vehicles, checks, issues, photos and files now in the app will be replaced by the backup. This cannot be undone."
+          text="All vehicles, checks, issues, reminders, photos and files now in the app will be replaced by the backup. This cannot be undone."
           confirmLabel="Replace everything"
           onConfirm={() => restore(backup)}
           onClose={() => setConfirming(false)}

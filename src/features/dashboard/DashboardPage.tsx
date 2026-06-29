@@ -9,6 +9,8 @@ import { listHistory } from '../history/history'
 import { Timeline } from '../history/Timeline'
 import { IssueLink } from '../issues/IssueLink'
 import { listIssues, unresolvedIssues } from '../issues/issues'
+import { ReminderLink } from '../reminders/ReminderLink'
+import { listReminders } from '../reminders/reminders'
 import { NoVehicles } from '../vehicles/NoVehicles'
 import { VehicleLink } from '../vehicles/VehicleLink'
 import { getSelectedVehicle } from '../vehicles/vehicles'
@@ -22,6 +24,7 @@ export function DashboardPage() {
     const [latestCheck] = await listChecks(vehicle.id)
     return {
       vehicle,
+      reminders: (await listReminders(vehicle)).filter((reminder) => !reminder.doneOn),
       latestCheck,
       unresolved: unresolvedIssues(await listIssues(vehicle.id)),
       activity: (await listHistory(vehicle.id)).slice(0, 5),
@@ -37,7 +40,7 @@ export function DashboardPage() {
     )
   }
 
-  const { vehicle, latestCheck, unresolved, activity } = data
+  const { vehicle, reminders, latestCheck, unresolved, activity } = data
   const critical = unresolved.filter((issue) => issue.severity === 'critical').length
 
   return (
@@ -47,6 +50,27 @@ export function DashboardPage() {
           <VehicleLink vehicle={vehicle} />
         </div>
         <BackupReminder />
+
+        <Section
+          title="Reminders"
+          link={
+            reminders.length > 0
+              ? { to: '/reminders', label: 'See all reminders' }
+              : { to: '/reminders/new', label: 'Add a reminder' }
+          }
+        >
+          {reminders.length > 0 ? (
+            <ul className={`${card} divide-y divide-line`}>
+              {reminders.slice(0, 3).map((reminder) => (
+                <li key={reminder.id}>
+                  <ReminderLink reminder={reminder} vehicle={vehicle} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-muted">Nothing is due.</p>
+          )}
+        </Section>
 
         <Section title="Latest check" link={{ to: '/checks/new', label: 'Start a check' }}>
           {latestCheck ? (

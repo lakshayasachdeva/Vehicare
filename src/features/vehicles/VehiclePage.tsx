@@ -65,7 +65,7 @@ export function VehiclePage() {
       {confirming && (
         <ConfirmDialog
           title={`Delete ${vehicle.name}?`}
-          text="Its health checks, issues, history, photos and files will be deleted too. This cannot be undone."
+          text="Its health checks, issues, reminders, history, photos and files will be deleted too. This cannot be undone."
           confirmLabel="Delete vehicle"
           onConfirm={remove}
           onClose={() => setConfirming(false)}

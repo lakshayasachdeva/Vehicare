@@ -37,6 +37,8 @@ export async function readBackup(source: Blob): Promise<ReadyBackup> {
   if (!isTimestamp(file.createdAt)) {
     throw new BackupProblem('This backup is damaged. Its date is missing or cannot be read.')
   }
+  // Backups made before the app had reminders do not mention them.
+  if (file.schemaVersion < 3) file = { ...file, data: { ...file.data, reminders: [] } }
   if (!isBackupData(file.data)) {
     throw new BackupProblem('This backup is damaged. Some of its records are incomplete.')
   }
@@ -72,6 +74,7 @@ export async function restoreBackup({ file, attachments, contents }: ReadyBackup
     await db.inspections.bulkAdd(data.inspections)
     await db.issues.bulkAdd(data.issues)
     await db.issueUpdates.bulkAdd(data.issueUpdates)
+    await db.reminders.bulkAdd(data.reminders)
     await db.attachments.bulkAdd(attachments)
     await db.attachmentData.bulkAdd(contents)
     if (data.selectedVehicleId) {

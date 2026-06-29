@@ -7,6 +7,7 @@ const destinations: { to: string; label: string; icon: IconName }[] = [
   { to: '/', label: 'Dashboard', icon: 'dashboard' },
   { to: '/checks', label: 'Checks', icon: 'checks' },
   { to: '/issues', label: 'Issues', icon: 'issues' },
+  { to: '/reminders', label: 'Reminders', icon: 'reminders' },
   { to: '/history', label: 'History', icon: 'history' },
 ]
 

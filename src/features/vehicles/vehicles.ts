@@ -39,6 +39,7 @@ export async function deleteVehicle(id: string): Promise<void> {
     await db.issueUpdates.where({ vehicleId: id }).delete()
     await db.issues.where({ vehicleId: id }).delete()
     await db.inspections.where({ vehicleId: id }).delete()
+    await db.reminders.where({ vehicleId: id }).delete()
     const selected = await getSelectedVehicle()
     await db.vehicles.delete(id)
     if (selected?.id === id) {

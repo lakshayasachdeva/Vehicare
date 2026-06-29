@@ -20,6 +20,7 @@ export async function createBackup(): Promise<Blob> {
         inspections: await db.inspections.toArray(),
         issues: await db.issues.toArray(),
         issueUpdates: await db.issueUpdates.toArray(),
+        reminders: await db.reminders.toArray(),
         attachments: attachments.map(({ thumbnail, ...record }) => ({
           ...record,
           hasThumbnail: thumbnail !== null,
