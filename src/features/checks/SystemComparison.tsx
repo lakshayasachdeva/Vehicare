@@ -5,7 +5,7 @@ import { changeBackground, changeText, conditionText } from './styles'
 
 export function SystemComparison({ changes }: { changes: SystemChange[] }) {
   return (
-    <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+    <ul className="divide-y divide-line overflow-hidden card">
       {changes.map(({ system, before, after, change }) => (
         <li key={system} className={`px-5 py-3.5 ${changeBackground[change]}`}>
           <div className="flex justify-between gap-4">

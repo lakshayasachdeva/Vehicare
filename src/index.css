@@ -2,17 +2,24 @@
 
 :root {
   color-scheme: light dark;
-  --canvas: light-dark(#f4f6f8, #0e161d);
-  --surface: light-dark(#ffffff, #17222c);
-  --line: light-dark(#d8dee4, #2b3945);
-  --ink: light-dark(#14202b, #e8eef3);
-  --muted: light-dark(#52616e, #9fb0bd);
-  --accent: light-dark(#0b6a94, #5cc8f2);
-  --on-accent: light-dark(#ffffff, #0e161d);
-  --good: light-dark(#1b6e3a, #7fdc9c);
+}
+
+/* The black parts repeat the colours, so there they follow their own dark scheme. */
+:root,
+.on-black {
+  --canvas: light-dark(#f2f6f5, #050808);
+  --surface: light-dark(#ffffff, #0d1414);
+  --line: light-dark(#d3dedc, #1f2e2c);
+  --ink: light-dark(#0a1312, #e9f2f1);
+  --muted: light-dark(#4b5d5b, #94a9a7);
+  --accent: light-dark(#0a6a63, #2dd4bf);
+  --on-accent: light-dark(#ffffff, #04110f);
+  --button-from: light-dark(#0c7f76, #5eead4);
+  --button-to: light-dark(#0a5a5c, #14b8a6);
+  --good: light-dark(#3a6b12, #a3e07a);
   --warning: light-dark(#855400, #f3c169);
   --danger: light-dark(#b3261e, #ff9c94);
-  --on-danger: light-dark(#ffffff, #0e161d);
+  --on-danger: light-dark(#ffffff, #1a0504);
 }
 
 /* Set from the theme setting. Without it, the device decides. */
@@ -24,6 +31,19 @@
   color-scheme: dark;
 }
 
+/* The header and menu, black in both themes. */
+.on-black {
+  color-scheme: dark;
+  color: var(--ink);
+}
+
+/* The selected vehicle on the dashboard. Its softer text is lighter, to stay readable on teal. */
+.hero {
+  --muted: #c6d8d6;
+  --canvas: rgb(255 255 255 / 0.07);
+  background-image: linear-gradient(120deg, #0d1414 30%, #0b5450);
+}
+
 @theme inline {
   --font-sans: system-ui, sans-serif;
   --color-canvas: var(--canvas);
@@ -33,15 +53,28 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
+  --color-button-from: var(--button-from);
+  --color-button-to: var(--button-to);
   --color-good: var(--good);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
   --color-on-danger: var(--on-danger);
 }
 
+@utility card {
+  @apply rounded-xl border border-line bg-surface shadow-xs;
+}
+
 @layer base {
   body {
     @apply bg-canvas text-ink antialiased;
+    /* A faint teal glow behind the top of the page. */
+    background-image: radial-gradient(
+      50rem 24rem at 100% 0,
+      color-mix(in srgb, var(--accent) 12%, transparent),
+      transparent
+    );
+    background-repeat: no-repeat;
   }
 
   :focus-visible {

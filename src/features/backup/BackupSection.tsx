@@ -25,7 +25,7 @@ export function BackupSection() {
   return (
     <section
       aria-labelledby="backup-heading"
-      className="rounded-xl border border-line bg-surface p-5"
+      className="card p-5"
     >
       <h2 id="backup-heading" className="text-lg font-semibold">
         Backup

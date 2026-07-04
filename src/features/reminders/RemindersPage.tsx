@@ -56,7 +56,7 @@ export function RemindersPage() {
 
 function ReminderList({ reminders, vehicle }: { reminders: Reminder[]; vehicle: Vehicle }) {
   return (
-    <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+    <ul className="divide-y divide-line overflow-hidden card">
       {reminders.map((reminder) => (
         <li key={reminder.id}>
           <ReminderLink reminder={reminder} vehicle={vehicle} />

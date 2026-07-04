@@ -33,7 +33,7 @@ export function VehiclePage() {
 
   return (
     <Page title={vehicle.name}>
-      <dl className="max-w-2xl divide-y divide-line rounded-xl border border-line bg-surface px-5">
+      <dl className="max-w-2xl divide-y divide-line card px-5">
         {details.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-6 py-3.5">
             <dt className="text-muted">{label}</dt>

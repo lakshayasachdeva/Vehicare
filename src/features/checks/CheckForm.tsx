@@ -69,7 +69,7 @@ export function CheckForm({
     <form
       onSubmit={submit}
       autoComplete="off"
-      className="max-w-2xl rounded-xl border border-line bg-surface p-5"
+      className="max-w-2xl card p-5"
     >
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Date">

@@ -9,7 +9,7 @@ export function Timeline({ entries, vehicle }: { entries: HistoryEntry[]; vehicl
       {groupByDay(entries).map((day) => (
         <li key={day.date}>
           <h3 className="mb-2 text-sm font-medium text-muted">{formatDate(day.date)}</h3>
-          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+          <ul className="divide-y divide-line overflow-hidden card">
             {day.entries.map((entry) => (
               <li key={entry.id}>
                 <HistoryEntryLink entry={entry} vehicle={vehicle} />

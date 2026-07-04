@@ -55,7 +55,7 @@ export function IssuesPage() {
           {shown.length === 0 ? (
             <p className="text-muted">No {filterLabel.toLowerCase()} issues.</p>
           ) : (
-            <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+            <ul className="divide-y divide-line overflow-hidden card">
               {shown.map((issue) => (
                 <li key={issue.id}>
                   <IssueLink issue={issue} />

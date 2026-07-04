@@ -33,7 +33,7 @@ export function CheckPage() {
       <p className="-mt-3 mb-5 break-words text-muted">
         {vehicle.name} · {check.odometer.toLocaleString()} {vehicle.odometerUnit}
       </p>
-      <ul className="max-w-2xl divide-y divide-line rounded-xl border border-line bg-surface px-5">
+      <ul className="max-w-2xl divide-y divide-line card px-5">
         {VEHICLE_SYSTEMS.map((system) => {
           const { condition, note } = check.results[system]
           return (
@@ -48,7 +48,7 @@ export function CheckPage() {
         })}
       </ul>
       {check.notes && (
-        <section className="mt-5 max-w-2xl rounded-xl border border-line bg-surface px-5 py-4">
+        <section className="mt-5 max-w-2xl card px-5 py-4">
           <h2 className="text-lg font-semibold">Overall notes</h2>
           <p className="mt-1 break-words whitespace-pre-line text-muted">{check.notes}</p>
         </section>

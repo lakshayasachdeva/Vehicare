@@ -33,7 +33,7 @@ export function UpdatePrompt() {
           {needRefresh && (
             <button
               type="button"
-              className={`${button} bg-accent text-on-accent`}
+              className={`${button} bg-linear-to-br from-button-from to-button-to text-on-accent`}
               onClick={() => void updateServiceWorker(true)}
             >
               Reload

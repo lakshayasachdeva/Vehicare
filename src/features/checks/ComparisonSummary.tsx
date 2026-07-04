@@ -20,7 +20,7 @@ export function ComparisonSummary({
   const distance = after.odometer - before.odometer
 
   return (
-    <dl className="divide-y divide-line rounded-xl border border-line bg-surface px-5">
+    <dl className="divide-y divide-line card px-5">
       <Row label="Systems">
         {count('improved')} improved · {count('worse')} worse
       </Row>

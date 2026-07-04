@@ -12,7 +12,7 @@ export function ThemeSection() {
   const [theme, choose] = useState(getTheme)
 
   return (
-    <fieldset className="rounded-xl border border-line bg-surface p-5">
+    <fieldset className="card p-5">
       <legend className="float-left mb-3 text-lg font-semibold">Theme</legend>
       <div className="clear-both flex flex-wrap gap-2">
         {themes.map(([value, label]) => (

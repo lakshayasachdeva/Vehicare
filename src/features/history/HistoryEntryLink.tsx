@@ -14,7 +14,7 @@ export function HistoryEntryLink({ entry, vehicle }: { entry: HistoryEntry; vehi
       to={isCheck ? `/checks/${entry.check.id}` : `/issues/${entry.issue.id}`}
       className="flex gap-3 py-4 pr-3 pl-5 hover:bg-canvas active:bg-canvas"
     >
-      <span className="text-muted">
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent/10 text-accent">
         <Icon name={isCheck ? 'checks' : 'issues'} />
       </span>
       <div className="min-w-0 flex-1">

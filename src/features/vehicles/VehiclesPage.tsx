@@ -15,7 +15,7 @@ export function VehiclesPage() {
       {vehicles?.length === 0 && <NoVehicles />}
       {vehicles && vehicles.length > 0 && (
         <>
-          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+          <ul className="divide-y divide-line overflow-hidden card">
             {vehicles.map((vehicle) => (
               <li key={vehicle.id}>
                 <VehicleLink vehicle={vehicle} />

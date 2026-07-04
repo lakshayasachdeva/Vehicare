@@ -43,7 +43,7 @@ export function RestoreSection() {
   return (
     <section
       aria-labelledby="restore-heading"
-      className="rounded-xl border border-line bg-surface p-5"
+      className="card p-5"
     >
       <h2 id="restore-heading" className="text-lg font-semibold">
         Restore

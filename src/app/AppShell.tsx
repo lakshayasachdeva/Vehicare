@@ -17,7 +17,7 @@ const headerLink =
 export function AppShell() {
   return (
     <div className="flex min-h-dvh flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0 md:pl-56">
-      <header className="sticky top-0 z-10 border-b border-line bg-surface pt-[env(safe-area-inset-top)]">
+      <header className="on-black sticky top-0 z-10 border-b border-line bg-surface pt-[env(safe-area-inset-top)]">
         <div className="group mx-auto flex h-14 max-w-4xl items-center gap-1 px-4">
           {/* On phones the switcher takes the place of the app name, leaving the logo. */}
           <Link
@@ -41,7 +41,7 @@ export function AppShell() {
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-56 md:border-t-0 md:border-r md:px-3 md:pt-18"
+        className="on-black fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-56 md:border-t-0 md:border-r md:px-3 md:pt-18"
       >
         <ul className="flex md:flex-col md:gap-1">
           {destinations.map(({ to, label, icon }) => (
@@ -49,7 +49,7 @@ export function AppShell() {
               <NavLink
                 to={to}
                 end={to === '/'}
-                className="flex min-h-16 flex-col items-center justify-center gap-1 text-xs text-muted hover:text-ink aria-[current=page]:font-semibold aria-[current=page]:text-accent md:min-h-11 md:flex-row md:justify-start md:gap-3 md:rounded-lg md:px-3 md:text-base md:aria-[current=page]:bg-canvas"
+                className="flex min-h-16 flex-col items-center justify-center gap-1 text-xs text-muted hover:text-ink aria-[current=page]:font-semibold aria-[current=page]:text-accent md:min-h-11 md:flex-row md:justify-start md:gap-3 md:rounded-lg md:px-3 md:text-base md:hover:bg-accent/5 md:aria-[current=page]:bg-linear-to-r md:aria-[current=page]:from-accent/20 md:aria-[current=page]:to-accent/5"
               >
                 <Icon name={icon} />
                 {label}

@@ -10,7 +10,7 @@ export function SettingsPage() {
         <ThemeSection />
         <BackupSection />
         <RestoreSection />
-        <dl className="divide-y divide-line rounded-xl border border-line bg-surface px-5">
+        <dl className="divide-y divide-line card px-5">
           <div className="flex justify-between gap-4 py-4">
             <dt>Version</dt>
             <dd className="text-muted">{__APP_VERSION__}</dd>

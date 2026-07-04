@@ -41,7 +41,7 @@ export function IssuePage() {
           {vehicle.name} · Noticed {formatDate(issue.reportedOn)}
         </p>
 
-        <section className="rounded-xl border border-line bg-surface px-5">
+        <section className="card px-5">
           <h2 className="sr-only">Details</h2>
           <dl className="divide-y divide-line">
             <div className="flex justify-between gap-6 py-3.5">
@@ -87,7 +87,7 @@ export function IssuePage() {
 
         <section>
           <h2 className="mb-3 text-lg font-semibold">Update history</h2>
-          <ol className="divide-y divide-line rounded-xl border border-line bg-surface px-5">
+          <ol className="divide-y divide-line card px-5">
             {updates.map((update) => (
               <li key={update.id} className="py-3.5">
                 <p className="font-medium">{describeUpdate(update)}</p>

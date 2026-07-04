@@ -5,7 +5,7 @@ import type { SystemHealth } from './overview'
 
 export function HealthOverview({ systems }: { systems: SystemHealth[] }) {
   return (
-    <ul className="grid gap-x-10 rounded-xl border border-line bg-surface px-5 py-1 md:grid-cols-2">
+    <ul className="grid gap-x-10 card px-5 py-1 md:grid-cols-2">
       {systems.map(({ system, condition, checkedOn, unresolvedIssues }) => (
         <li key={system} className="flex justify-between gap-4 border-line py-3 not-first:border-t md:nth-2:border-t-0">
           <div>

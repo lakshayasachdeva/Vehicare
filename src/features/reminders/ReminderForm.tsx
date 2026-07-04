@@ -63,7 +63,7 @@ export function ReminderForm({
     <form
       onSubmit={submit}
       autoComplete="off"
-      className="grid max-w-2xl gap-5 rounded-xl border border-line bg-surface p-5 sm:grid-cols-2"
+      className="grid max-w-2xl gap-5 card p-5 sm:grid-cols-2"
     >
       <div className="sm:col-span-2">
         <Field label="What is due?">

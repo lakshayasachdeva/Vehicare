@@ -42,7 +42,7 @@ export function ChecksPage() {
               </Link>
             )}
           </div>
-          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+          <ul className="divide-y divide-line overflow-hidden card">
             {checks.map((check) => (
               <li key={check.id}>
                 <CheckLink check={check} vehicle={vehicle} />

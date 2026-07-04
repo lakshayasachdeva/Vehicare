@@ -37,7 +37,7 @@ export function IssueUpdateForm({ issue }: { issue: Issue }) {
       onSubmit={submit}
       onChange={() => setProblem('')}
       autoComplete="off"
-      className="grid gap-4 rounded-xl border border-line bg-surface p-5"
+      className="grid gap-4 card p-5"
     >
       <h2 className="text-lg font-semibold">Add an update</h2>
       <fieldset>
