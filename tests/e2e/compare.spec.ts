@@ -100,3 +100,42 @@ test('still compares when a chosen check has been deleted', async ({ page }) => 
     )
   }
 })
+
+test('puts the checks in date order, whichever way round they are chosen', async ({ page }) => {
+  await addVehicle(page, 'Daily')
+  await addCheck(page, { ...simpleCheck('2025-01-01', 'Critical'), odometer: '42000' })
+  await addCheck(page, { ...simpleCheck('2025-02-01', 'Needs attention'), odometer: '43000' })
+  await addCheck(page, { ...simpleCheck('2025-03-01', 'Good'), odometer: '44500' })
+  await page.goto('/#/checks/compare')
+  const earlier = page.getByLabel('Earlier check')
+  const later = page.getByLabel('Later check')
+  const summary = page.getByRole('region', { name: 'Summary' })
+  const expectImproved = async (days: string, distance: RegExp) => {
+    await expect(summary).toContainText('1 improved · 0 worse')
+    await expect(summary.getByRole('definition').nth(1)).toHaveText(days)
+    await expect(summary.getByRole('definition').nth(3)).toHaveText(distance)
+  }
+  const february = await earlier.inputValue()
+  const march = await later.inputValue()
+
+  // Choosing January as the later check makes it the earlier one.
+  const january = (await later.locator('option').last().getAttribute('value'))!
+  await later.selectOption(january)
+  await expect(earlier).toHaveValue(january)
+  await expect(later).toHaveValue(february)
+  await expectImproved('31 days', /^1\D?000 km$/)
+
+  // Choosing March as the earlier check makes it the later one.
+  await earlier.selectOption(march)
+  await expect(earlier).toHaveValue(february)
+  await expect(later).toHaveValue(march)
+  await expectImproved('28 days', /^1\D?500 km$/)
+
+  // Links saved with the checks reversed, or with the same check twice, work too.
+  await page.goto(`/#/checks/compare?from=${march}&to=${january}`)
+  await expect(later).toHaveValue(march)
+  await expectImproved('59 days', /^2\D?500 km$/)
+  await page.goto(`/#/checks/compare?from=${march}&to=${march}`)
+  await expect(earlier).toHaveValue(february)
+  await expectImproved('28 days', /^1\D?500 km$/)
+})

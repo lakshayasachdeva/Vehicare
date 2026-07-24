@@ -48,8 +48,10 @@ function Comparison({ vehicle, checks }: { vehicle: Vehicle; checks: Inspection[
   const [params, setParams] = useSearchParams()
   const chosen = (name: string) => checks.find((check) => check.id === params.get(name))
   // A chosen check may have been deleted since, so fall back to the newest one that is free.
-  const after = chosen('to') ?? checks.find((check) => check !== chosen('from'))!
-  const before = chosen('from') ?? checks.find((check) => check !== after)!
+  const to = chosen('to') ?? checks.find((check) => check !== chosen('from'))!
+  const from = [chosen('from'), ...checks].find((check) => check && check !== to)!
+  // They can be chosen either way round, so go by their place in the list, newest first.
+  const [after, before] = checks.indexOf(from) < checks.indexOf(to) ? [from, to] : [to, from]
   const changes = compareSystems(before, after)
 
   const choose = (from: string, to: string) => setParams({ from, to }, { replace: true })
