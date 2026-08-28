@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Page } from '../../components/Page'
 import { BackupReminder } from '../backup/BackupReminder'
+import { ConditionChart } from '../charts/ConditionChart'
+import { OdometerChart } from '../charts/OdometerChart'
 import { CheckLink } from '../checks/CheckLink'
 import { listChecks } from '../checks/checks'
 import { listHistory } from '../history/history'
@@ -21,11 +23,11 @@ export function DashboardPage() {
   const data = useLiveQuery(async () => {
     const vehicle = await getSelectedVehicle()
     if (!vehicle) return { vehicle }
-    const [latestCheck] = await listChecks(vehicle.id)
+    const checks = await listChecks(vehicle.id)
     return {
       vehicle,
       reminders: (await listReminders(vehicle)).filter((reminder) => !reminder.doneOn),
-      latestCheck,
+      checks,
       unresolved: unresolvedIssues(await listIssues(vehicle.id)),
       activity: (await listHistory(vehicle.id)).slice(0, 5),
     }
@@ -40,7 +42,8 @@ export function DashboardPage() {
     )
   }
 
-  const { vehicle, reminders, latestCheck, unresolved, activity } = data
+  const { vehicle, reminders, checks, unresolved, activity } = data
+  const [latestCheck] = checks
   const critical = unresolved.filter((issue) => issue.severity === 'critical').length
 
   return (
@@ -100,6 +103,15 @@ export function DashboardPage() {
             </Section>
           </div>
         </div>
+
+        {checks.length > 0 && (
+          <Section title="Trends" link={{ to: '/charts', label: 'See all charts' }}>
+            <div className="grid items-start gap-3 lg:grid-cols-2 lg:gap-7">
+              <ConditionChart checks={checks} limit={12} />
+              <OdometerChart checks={checks} vehicle={vehicle} limit={12} />
+            </div>
+          </Section>
+        )}
 
         {activity.length > 0 && (
           <Section title="Recent activity" link={{ to: '/history', label: 'See full history' }}>

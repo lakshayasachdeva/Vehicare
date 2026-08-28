@@ -1,6 +1,7 @@
 import { createHashRouter } from 'react-router'
 import { EmptyState } from '../components/EmptyState'
 import { Page } from '../components/Page'
+import { ChartsPage } from '../features/charts/ChartsPage'
 import { ChecksPage } from '../features/checks/ChecksPage'
 import { CheckPage } from '../features/checks/CheckPage'
 import { CompareChecksPage } from '../features/checks/CompareChecksPage'
@@ -49,6 +50,7 @@ export const router = createHashRouter([
       { path: '/reminders/new', element: <NewReminderPage /> },
       { path: '/reminders/:reminderId', element: <ReminderPage /> },
       { path: '/history', element: <HistoryPage /> },
+      { path: '/charts', element: <ChartsPage /> },
       { path: '/vehicles', element: <VehiclesPage /> },
       { path: '/vehicles/new', element: <NewVehiclePage /> },
       { path: '/vehicles/:vehicleId', element: <VehiclePage /> },

@@ -20,6 +20,11 @@
   --warning: light-dark(#855400, #f3c169);
   --danger: light-dark(#b3261e, #ff9c94);
   --on-danger: light-dark(#ffffff, #1a0504);
+  /* Fills for charts, further apart than the text colours so colour-blind readers can tell. */
+  --chart-good: light-dark(#138a6d, #17936b);
+  --chart-warning: light-dark(#d99b00, #bd8900);
+  --chart-danger: light-dark(#c4322b, #d5463f);
+  --chart-none: light-dark(#d3dedc, #2b3b39);
 }
 
 /* Set from the theme setting. Without it, the device decides. */
@@ -59,6 +64,10 @@
   --color-warning: var(--warning);
   --color-danger: var(--danger);
   --color-on-danger: var(--on-danger);
+  --color-chart-good: var(--chart-good);
+  --color-chart-warning: var(--chart-warning);
+  --color-chart-danger: var(--chart-danger);
+  --color-chart-none: var(--chart-none);
 }
 
 @utility card {
