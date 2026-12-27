@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import type { Attachment } from '../../db/types'
 import { getAttachmentBlob } from './attachments'
 import { CaptionForm } from './CaptionForm'
+import { useObjectUrl } from './useObjectUrl'
 import { ViewerActions } from './ViewerActions'
 
 /** Shows a photo at full size. Render it only while it is open. */
@@ -16,10 +17,8 @@ export function PhotoViewer({
   onClose: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const url = useLiveQuery(async () => {
-    const blob = await getAttachmentBlob(photo.id)
-    return blob && URL.createObjectURL(blob)
-  }, [photo.id])
+  const blob = useLiveQuery(() => getAttachmentBlob(photo.id), [photo.id])
+  const url = useObjectUrl(blob)
 
   useEffect(() => {
     const element = dialog.current
@@ -44,7 +43,7 @@ export function PhotoViewer({
           className="mx-auto max-h-[calc(100dvh-15rem)] rounded-lg object-contain"
         />
       )}
-      {url === null && <p className="p-5">This photo could not be found.</p>}
+      {blob === null && <p className="p-5">This photo could not be found.</p>}
       <CaptionForm photo={photo} />
       <ViewerActions attachment={photo} onDelete={onDelete} onClose={onClose} />
     </dialog>

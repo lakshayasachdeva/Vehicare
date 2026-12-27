@@ -168,3 +168,45 @@ test('captions and replaces a photo offline', async ({ page, context }) => {
   await page.getByRole('button', { name: 'Close' }).click()
   await expect(page.getByRole('button', { name: 'View photo sharp.png' })).toBeVisible()
 })
+
+test('releases a photo from memory when it is closed or replaced', async ({ page }) => {
+  await page.addInitScript(() => {
+    const urls = new Set<string>()
+    const create = URL.createObjectURL.bind(URL)
+    const revoke = URL.revokeObjectURL.bind(URL)
+    URL.createObjectURL = (source: Blob | MediaSource) => {
+      const url = create(source)
+      urls.add(url)
+      return url
+    }
+    URL.revokeObjectURL = (url) => {
+      urls.delete(url)
+      revoke(url)
+    }
+    Object.assign(window, { countObjectUrls: () => urls.size })
+  })
+  const countUrls = () =>
+    page.evaluate(() => (window as unknown as { countObjectUrls: () => number }).countObjectUrls())
+
+  await addVehicle(page, 'Daily')
+  await page.getByRole('main').getByRole('link', { name: /Daily/ }).click()
+  await add(page, await makePhoto(page, 'front.png', 40, 40))
+  const thumbnail = page.getByRole('button', { name: 'View photo front.png' })
+  await expect(thumbnail.locator('img')).toBeVisible()
+  // Only the thumbnail is in use.
+  await expect.poll(countUrls).toBe(1)
+
+  for (let opened = 0; opened < 3; opened++) {
+    await thumbnail.click()
+    await expect(page.getByRole('img', { name: 'front.png' })).toBeVisible()
+    await page.getByRole('button', { name: 'Close' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  }
+  await expect.poll(countUrls).toBe(1)
+
+  await thumbnail.click()
+  await page.getByLabel('Replace').setInputFiles(await makePhoto(page, 'back.png', 60, 60))
+  await expect(page.getByRole('img', { name: 'back.png' })).toBeVisible()
+  await page.getByRole('button', { name: 'Close' }).click()
+  await expect.poll(countUrls).toBe(1)
+})
