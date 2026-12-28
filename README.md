@@ -12,3 +12,7 @@ npm run test:e2e   # builds, then runs browser tests (needs Google Chrome)
 ```
 
 To try the installable offline version, run `npm run build` and then `npm run preview`.
+
+## License
+
+[MIT](LICENSE)
